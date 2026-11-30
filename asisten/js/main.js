@@ -1,18 +1,26 @@
 // =========================================================================
-// main.js — entry point. Urutan boot penting.
+// main.js — entry point. Boot saja; logika ada di modul masing-masing.
 // =========================================================================
-import { $, ambilLS, simpanLS, status, tambah } from './dom.js';
+import { $, ambilLS, simpanLS, status } from './dom.js';
 import { S } from './state.js';
-import { MODE, cariMode, tampilMode, tampilJudul } from './mode.js';
-import { setEkspresi, mulaiWajah, aktif } from './wajah.js';
+import { MODE, tampilMode, tampilJudul } from './mode.js';
+import { setEkspresi, mulaiWajah } from './wajah.js';
 import { isiSuara, ucapBawaan } from './suara-bawaan.js';
 import { ucapkan, bukaKunciSuara, hentikanSuara } from './suara.js';
-import { mulaiDengar, hentikanDengar } from './stt.js';
-import { ingatan, muatSemua, tampilFakta, ingat, lupakan, DB } from './db.js';
-import { tanyaAI } from './openrouter.js';
+import { muatSemua, ingatan, tampilFakta, DB } from './db.js';
+import { mulaiHud, perbaruiAsupan } from './hud-panel.js';
+import { pasangForm } from './form.js';
+import { sapa, pasangSapaanKetukan, pasangSapaVisible } from './sapaan.js';
+import { tanyaAI } from './openrouter.js';   // dipakai cekKey & tes (dynamic)
+import './berita.js';                        // efek samping: window.__konteksBerita
+import './timer.js';                         // [Batch 5] efek samping: window.__perintahTimer
+import './draf-kalori.js';                   // [Batch 5] efek samping: window.__buatDraf / __perintahDraf
+import './foto.js';                          // [Batch 5] efek samping: window.__pilihFoto
+import './tutor.js';                         // [Batch 5] efek samping: window.__sesiBaru / __topikEn
+import './pengaturan.js';                    // [Batch 5] efek samping: handler #simpan/#cekKey/#temaSel
 
 // ---------- Baca pengaturan dari localStorage ----------
-for (const k of ['key','model','nama','laju','kode','panggilan','fishOn','fishId','fishEn','modelFoto','dengarSel']) {
+for (const k of ['key','model','nama','laju','kode','panggilan','fishOn','fishId','fishEn','modelFoto','dengarSel','tema']) {
   const v = ambilLS(k);
   if (v && $(k)) $(k).value = v;
 }
@@ -20,8 +28,8 @@ $('lajuV').textContent = (+$('laju').value).toFixed(1);
 if (!$('key').value) $('set').open = true;
 
 if (MODE[ambilLS('mode')]) S.mode = ambilLS('mode');
+if (ambilLS('tema') === 'hud') document.body.classList.add('hud');
 
-// ---------- Tampilkan mode & judul ----------
 tampilMode();
 tampilJudul();
 
@@ -36,75 +44,21 @@ mulaiWajah();
 setEkspresi('senang');
 setTimeout(() => setEkspresi('netral'), 1500);
 
-// ---------- Muat ingatan & riwayat ----------
+// ---------- Muat ingatan & HUD ----------
 muatSemua();
+mulaiHud();
 
-// ---------- Handler tombol utama ----------
-$('f').addEventListener('submit', e => {
-  e.preventDefault();
-  kirimTeks($('teks').value.trim());
-});
+// ---------- Form & interaksi ----------
+pasangForm();
+pasangSapaanKetukan();
+pasangSapaVisible();
 
-function kirimTeks(t){
-  if (!t) return;
-  $('teks').value = '';
-  bukaKunciSuara();
-  aktif();
-  // Cek perintah mode dulu
-  const m = cariMode(t);
-  if (m) {
-    if (S.mode === 'tutor' && !m.slash && m.mode !== 'tutor') {
-      status('Sedang di mode Tutor. Ketik /' + m.mode + ' untuk keluar.');
-      return;
-    }
-    S.mode = m.mode;
-    simpanLS('mode', S.mode);
-    tampilMode();
-    tambah('🔄 Mode ' + MODE[S.mode].label, 'n');
-    return;
-  }
-  // Kirim ke AI
-  obrolan(t);
-}
-
-async function obrolan(t){
-  tambah(t, 'u');
-  S.sibuk = true;
-  setEkspresi('berpikir');
-  document.body.classList.add('berpikir');
-  status('Sedang berpikir…');
-  try {
-    const h = await tanyaAI(t);
-    tambah(h.jawaban, 'a');
-    setEkspresi(h.ekspresi);
-    ucapkan(h.jawaban, h.ekspresi);
-  } catch(e) {
-    tambah('❌ ' + e.message, 'e');
-    setEkspresi('bingung');
-    status('Ada masalah');
-  } finally {
-    S.sibuk = false;
-    document.body.classList.remove('berpikir');
-  }
-}
-
-$('mic').addEventListener('click', () => {
-  bukaKunciSuara();
-  mulaiDengar(kirimTeks);
-});
-
-$('bebas').addEventListener('click', () => {
-  const aktif = $('bebas').getAttribute('aria-pressed') === 'true';
-  $('bebas').setAttribute('aria-pressed', aktif ? 'false' : 'true');
-  status(aktif ? 'Mode tangan bebas mati' : 'Mode tangan bebas nyala (belum diimplementasikan penuh)');
-});
-
-// Ingatan: tambah via form
+// ---------- Handler ingatan (panel Ingatan) ----------
 $('fTambah').addEventListener('submit', e => {
   e.preventDefault();
   const v = $('faktaBaru').value;
   $('faktaBaru').value = '';
-  if (v) ingat(v);
+  if (v) import('./db.js').then(m => m.ingat(v));
 });
 
 $('hapus').addEventListener('click', async () => {
@@ -133,45 +87,12 @@ $('hapusFakta').addEventListener('click', async () => {
   b.textContent = 'Hapus semua ingatan';
 });
 
-// Pengaturan: simpan & tes (dipindah ke pengaturan.js di Batch 5; untuk sekarang minimal)
-$('simpan').addEventListener('click', () => {
-  for (const k of ['key','model','nama','laju','kode','panggilan','fishOn','fishId','fishEn','modelFoto','dengarSel']) {
-    if ($(k)) simpanLS(k, $(k).value.trim());
-  }
-  if ($('suara')) simpanLS('suara', $('suara').value);
-  if ($('suaraEn')) simpanLS('suaraEn', $('suaraEn').value);
-  tampilJudul();
-  status('Pengaturan disimpan');
-  $('set').open = false;
-  muatSemua();
-});
-
-$('tes').addEventListener('click', () => {
-  bukaKunciSuara();
-  ucapkan('Halo, saya ' + ($('nama').value || 'asisten Anda') + '. Senang bertemu dengan Anda.', 'senang');
-});
-
-$('cekKey').addEventListener('click', async () => {
-  try {
-    const key = (await import('./openrouter.js')).kunciOR();
-    status('Memeriksa API key…');
-    const res = await fetch('https://openrouter.ai/api/v1/key', { headers: { 'Authorization': 'Bearer ' + key } });
-    const d = await res.json().catch(() => ({}));
-    if (res.ok) {
-      $('key').value = key;
-      simpanLS('key', key);
-      status('✅ API key OpenRouter berlaku dan sudah disimpan' + (d.data?.label ? ' (' + d.data.label + ')' : '') + '.');
-    } else {
-      status('❌ OpenRouter menolak key ini: ' + (d.error?.message || res.status) + '. Buat key baru di openrouter.ai/settings/keys.');
-    }
-  } catch(e) { status('❌ ' + e.message); }
-});
-
-$('laju').addEventListener('input', () => { $('lajuV').textContent = (+$('laju').value).toFixed(1); });
+// ---------- Sapaan awal ----------
+setTimeout(() => sapa(), 1200);
 
 // ---------- Service worker ----------
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(e => console.warn('SW gagal:', e));
 }
 
-console.log('[Asisten] Batch 3 aktif — suara, ingatan, otak.');
+console.log('[Asisten] Batch 4 aktif — berita, sapaan, HUD, form.');
