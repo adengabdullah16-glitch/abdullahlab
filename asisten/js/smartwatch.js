@@ -186,7 +186,49 @@ export async function renderSmartwatch(box){
   // Grafik
   const svg = grafikHR(d.hr_grafik, warna);
   if (svg) wrap.appendChild(svg);
+// Tidur
+  if (d.tidur && (d.tidur.nyenyak > 0 || d.tidur.ringan > 0 || d.tidur.rem > 0)) {
+    const totalMenit = d.tidur.nyenyak + d.tidur.ringan + d.tidur.rem;
+    const jam = Math.floor(totalMenit / 60);
+    const menit = totalMenit % 60;
+    const teksDurasi = `${jam}j ${menit}m`;
 
+    const sleepBox = el('div', {
+      display: 'flex', flexDirection: 'column', gap: '4px',
+      marginTop: '8px', paddingTop: '8px',
+      borderTop: '1px dashed rgba(79,227,255,.2)'
+    });
+    
+    // Header durasi total
+    sleepBox.appendChild(
+      el('div', {
+        display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+        fontFamily: '"Share Tech Mono", monospace', fontSize: '12px', color: '#e9fbff'
+      }, null)
+    );
+    const header = sleepBox.lastChild;
+    header.append(
+      el('span', {}, '🛌 Tidur'),
+      el('b', { color: '#4fe3ff' }, teksDurasi)
+    );
+
+    // Detail (Nyenyak, REM, Ringan)
+    const detail = el('div', {
+      display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '4px',
+      fontSize: '10px', color: '#86b8cc', textAlign: 'center'
+    });
+    
+    const fmt = (m) => `${Math.floor(m / 60)}j ${m % 60}m`;
+    
+    detail.append(
+      el('div', {}, `Nyenyak: ${fmt(d.tidur.nyenyak)}`),
+      el('div', {}, `REM: ${fmt(d.tidur.rem)}`),
+      el('div', {}, `Ringan: ${fmt(d.tidur.ringan)}`)
+    );
+    
+    sleepBox.appendChild(detail);
+    wrap.appendChild(sleepBox);
+  }
   // Langkah & kalori
   if (d.langkah != null || d.kalori != null) {
     const lk = el('div', {
