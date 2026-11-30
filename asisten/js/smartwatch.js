@@ -1,6 +1,6 @@
 // =========================================================================
-// smartwatch.js — panel detak jantung, langkah & kalori dari Supabase.
-// Layout inline-style agar tidak bisa tertimpa CSS lain (seperti cuaca.js).
+// smartwatch.js — panel detak jantung, langkah, kalori, & tidur dari Supabase.
+// Layout inline-style agar tidak bisa tertimpa CSS lain.
 // =========================================================================
 import { $, status } from './dom.js';
 import { S } from './state.js';
@@ -38,6 +38,14 @@ function zonaBpm(bpm){
   return 'Normal';
 }
 
+// Format menit menjadi "Xj Ym" (contoh: 1j 20m)
+function fmtDurasi(menit){
+  if (!menit || menit <= 0) return '0m';
+  const j = Math.floor(menit / 60);
+  const m = menit % 60;
+  return j > 0 ? `${j}j ${m}m` : `${m}m`;
+}
+
 // Buat grafik SVG garis sederhana dari array {waktu, bpm}.
 function grafikHR(data, warna){
   const W = 260, H = 60, P = 4;
@@ -48,6 +56,7 @@ function grafikHR(data, warna){
   const x = i => P + (i / (data.length - 1)) * (W - 2 * P);
   const y = bpm => H - P - ((bpm - min) / rentang) * (H - 2 * P);
   const titik = data.map((d, i) => `${x(i).toFixed(1)},${y(d.bpm).toFixed(1)}`).join(' ');
+  
   const svgNS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(svgNS, 'svg');
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
@@ -94,6 +103,8 @@ export async function renderSmartwatch(box){
     box.replaceChildren(el('div', { fontSize: '12px', color: '#86b8cc' }, 'Butuh kode Supabase.'));
     return;
   }
+  
+  // Tampilkan loading saat fetch pertama kali
   if (!box.querySelector('.hr-isi')) {
     box.replaceChildren(
       el('div', { fontFamily: '"Share Tech Mono", monospace', fontSize: '12px',
@@ -186,49 +197,7 @@ export async function renderSmartwatch(box){
   // Grafik
   const svg = grafikHR(d.hr_grafik, warna);
   if (svg) wrap.appendChild(svg);
-// Tidur
-  if (d.tidur && (d.tidur.nyenyak > 0 || d.tidur.ringan > 0 || d.tidur.rem > 0)) {
-    const totalMenit = d.tidur.nyenyak + d.tidur.ringan + d.tidur.rem;
-    const jam = Math.floor(totalMenit / 60);
-    const menit = totalMenit % 60;
-    const teksDurasi = `${jam}j ${menit}m`;
 
-    const sleepBox = el('div', {
-      display: 'flex', flexDirection: 'column', gap: '4px',
-      marginTop: '8px', paddingTop: '8px',
-      borderTop: '1px dashed rgba(79,227,255,.2)'
-    });
-    
-    // Header durasi total
-    sleepBox.appendChild(
-      el('div', {
-        display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-        fontFamily: '"Share Tech Mono", monospace', fontSize: '12px', color: '#e9fbff'
-      }, null)
-    );
-    const header = sleepBox.lastChild;
-    header.append(
-      el('span', {}, '🛌 Tidur'),
-      el('b', { color: '#4fe3ff' }, teksDurasi)
-    );
-
-    // Detail (Nyenyak, REM, Ringan)
-    const detail = el('div', {
-      display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '4px',
-      fontSize: '10px', color: '#86b8cc', textAlign: 'center'
-    });
-    
-    const fmt = (m) => `${Math.floor(m / 60)}j ${m % 60}m`;
-    
-    detail.append(
-      el('div', {}, `Nyenyak: ${fmt(d.tidur.nyenyak)}`),
-      el('div', {}, `REM: ${fmt(d.tidur.rem)}`),
-      el('div', {}, `Ringan: ${fmt(d.tidur.ringan)}`)
-    );
-    
-    sleepBox.appendChild(detail);
-    wrap.appendChild(sleepBox);
-  }
   // Langkah & kalori
   if (d.langkah != null || d.kalori != null) {
     const lk = el('div', {
@@ -241,6 +210,43 @@ export async function renderSmartwatch(box){
       el('span', {}, '🔥 ' + Number(d.kalori || 0).toLocaleString('id-ID') + ' kkal')
     );
     wrap.appendChild(lk);
+  }
+
+  // Tidur
+  if (d.tidur && (d.tidur.nyenyak > 0 || d.tidur.ringan > 0 || d.tidur.rem > 0)) {
+    const totalMenit = d.tidur.nyenyak + d.tidur.ringan + d.tidur.rem;
+    
+    const sleepBox = el('div', {
+      display: 'flex', flexDirection: 'column', gap: '4px',
+      marginTop: '8px', paddingTop: '8px',
+      borderTop: '1px dashed rgba(79,227,255,.2)'
+    });
+    
+    // Header durasi total
+    const header = el('div', {
+      display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+      fontFamily: '"Share Tech Mono", monospace', fontSize: '12px', color: '#e9fbff'
+    });
+    header.append(
+      el('span', {}, '🛌 Tidur'),
+      el('b', { color: '#4fe3ff' }, fmtDurasi(totalMenit))
+    );
+    sleepBox.appendChild(header);
+
+    // Detail (Nyenyak, REM, Ringan)
+    const detail = el('div', {
+      display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '4px',
+      fontSize: '10px', color: '#86b8cc', textAlign: 'center'
+    });
+    
+    detail.append(
+      el('div', {}, `Nyenyak: ${fmtDurasi(d.tidur.nyenyak)}`),
+      el('div', {}, `REM: ${fmtDurasi(d.tidur.rem)}`),
+      el('div', {}, `Ringan: ${fmtDurasi(d.tidur.ringan)}`)
+    );
+    
+    sleepBox.appendChild(detail);
+    wrap.appendChild(sleepBox);
   }
 
   box.appendChild(wrap);
