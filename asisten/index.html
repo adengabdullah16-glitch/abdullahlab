@@ -16,49 +16,55 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+
+<!-- CSS: urutan wajib (base → komponen → HUD override) -->
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/wajah.css">
+<link rel="stylesheet" href="css/obrolan.css">
+<link rel="stylesheet" href="css/kartu.css">
+<link rel="stylesheet" href="css/hud.css">
 </head>
 <body>
 <main>
   <section id="tengah">
-  <h1 id="judul">Jarvis</h1>
-  <div id="status">Ketuk 🎤 atau ketik pesan untuk mulai</div>
-  <div id="tutorBar" role="group" aria-label="Topik latihan"></div>
-  <div id="timers" aria-live="polite"></div>
+    <h1 id="judul">Jarvis</h1>
+    <div id="status">Ketuk 🎤 atau ketik pesan untuk mulai</div>
+    <div id="tutorBar" role="group" aria-label="Topik latihan"></div>
+    <div id="timers" aria-live="polite"></div>
 
-  <div id="inti">
-  <svg id="cincin" viewBox="0 0 400 400" aria-hidden="true">
-    <g class="r putar1"><circle cx="200" cy="200" r="196" fill="none" stroke="var(--hline)" stroke-width="1.5" stroke-dasharray="2 7"/></g>
-    <g class="r putar2" id="tikRing"></g>
-    <g class="r putar3"><circle cx="200" cy="200" r="166" fill="none" stroke="var(--h)" stroke-width="3" stroke-dasharray="70 18 12 18 140 30" opacity=".75"/></g>
-    <g class="r putar4"><circle cx="200" cy="200" r="152" fill="none" stroke="var(--h)" stroke-width="1" stroke-dasharray="1 4" opacity=".6"/>
-      <path d="M200 40 l6 10 h-12 z M200 360 l6 -10 h-12 z M40 200 l10 6 v-12 z M360 200 l-10 6 v-12 z" fill="var(--h)" opacity=".8"/></g>
-    <circle id="denyut" cx="200" cy="200" r="140" fill="none" stroke="var(--h)" stroke-width="4" opacity=".18"/>
-    <text id="cincinNama" x="200" y="26" text-anchor="middle">JARVIS</text>
-    <text id="cincinMode" x="200" y="384" text-anchor="middle">PRIBADI</text>
-  </svg>
-  <svg class="wajah" viewBox="0 0 200 200" aria-label="Wajah asisten">
-    <defs>
-      <radialGradient id="g" cx="40%" cy="35%" r="70%">
-        <stop id="w0" offset="0" stop-color="#ffc58f"/><stop id="w1" offset=".7" stop-color="#f6a25a"/><stop id="w2" offset="1" stop-color="#e4843a"/>
-      </radialGradient>
-    </defs>
-    <ellipse id="bayang" cx="100" cy="192" rx="58" ry="6" fill="#000" opacity=".12"/>
-    <g id="kepala">
-      <circle id="kepalaBulat" cx="100" cy="100" r="86" fill="url(#g)"/>
-      <ellipse id="pipiL" cx="52" cy="122" rx="13" ry="8" fill="#ff6f61" opacity=".25"/>
-      <ellipse id="pipiR" cx="148" cy="122" rx="13" ry="8" fill="#ff6f61" opacity=".25"/>
-      <path id="alisL" d="M54 64 Q70 56 86 64" stroke="#3b2414" stroke-width="5" stroke-linecap="round" fill="none"/>
-      <path id="alisR" d="M114 64 Q130 56 146 64" stroke="#3b2414" stroke-width="5" stroke-linecap="round" fill="none"/>
-      <g id="mataL"><ellipse cx="70" cy="86" rx="13" ry="15" fill="#fff"/><circle id="pupL" cx="70" cy="88" r="7" fill="#22140a"/><circle id="kilauL" cx="73" cy="85" r="2.2" fill="#fff"/></g>
-      <g id="mataR"><ellipse cx="130" cy="86" rx="13" ry="15" fill="#fff"/><circle id="pupR" cx="130" cy="88" r="7" fill="#22140a"/><circle id="kilauR" cx="133" cy="85" r="2.2" fill="#fff"/></g>
-      <path id="mulut" d="" fill="#5a1f1a" stroke="#3b1410" stroke-width="3" stroke-linejoin="round"/>
-    </g>
-    <g id="zzz" opacity="0" fill="var(--ink)" font-weight="700" font-family="system-ui,sans-serif">
-      <text x="150" y="40" font-size="16">z</text><text x="162" y="26" font-size="20">z</text><text x="176" y="12" font-size="24">Z</text>
-    </g>
-  </svg>
-  </div>
+    <div id="inti">
+      <svg id="cincin" viewBox="0 0 400 400" aria-hidden="true">
+        <g class="r putar1"><circle cx="200" cy="200" r="196" fill="none" stroke="var(--hline)" stroke-width="1.5" stroke-dasharray="2 7"/></g>
+        <g class="r putar2" id="tikRing"></g>
+        <g class="r putar3"><circle cx="200" cy="200" r="166" fill="none" stroke="var(--h)" stroke-width="3" stroke-dasharray="70 18 12 18 140 30" opacity=".75"/></g>
+        <g class="r putar4"><circle cx="200" cy="200" r="152" fill="none" stroke="var(--h)" stroke-width="1" stroke-dasharray="1 4" opacity=".6"/>
+          <path d="M200 40 l6 10 h-12 z M200 360 l6 -10 h-12 z M40 200 l10 6 v-12 z M360 200 l-10 6 v-12 z" fill="var(--h)" opacity=".8"/></g>
+        <circle id="denyut" cx="200" cy="200" r="140" fill="none" stroke="var(--h)" stroke-width="4" opacity=".18"/>
+        <text id="cincinNama" x="200" y="26" text-anchor="middle">JARVIS</text>
+        <text id="cincinMode" x="200" y="384" text-anchor="middle">PRIBADI</text>
+      </svg>
+      <svg class="wajah" viewBox="0 0 200 200" aria-label="Wajah asisten">
+        <defs>
+          <radialGradient id="g" cx="40%" cy="35%" r="70%">
+            <stop id="w0" offset="0" stop-color="#ffc58f"/><stop id="w1" offset=".7" stop-color="#f6a25a"/><stop id="w2" offset="1" stop-color="#e4843a"/>
+          </radialGradient>
+        </defs>
+        <ellipse id="bayang" cx="100" cy="192" rx="58" ry="6" fill="#000" opacity=".12"/>
+        <g id="kepala">
+          <circle id="kepalaBulat" cx="100" cy="100" r="86" fill="url(#g)"/>
+          <ellipse id="pipiL" cx="52" cy="122" rx="13" ry="8" fill="#ff6f61" opacity=".25"/>
+          <ellipse id="pipiR" cx="148" cy="122" rx="13" ry="8" fill="#ff6f61" opacity=".25"/>
+          <path id="alisL" d="M54 64 Q70 56 86 64" stroke="#3b2414" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <path id="alisR" d="M114 64 Q130 56 146 64" stroke="#3b2414" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <g id="mataL"><ellipse cx="70" cy="86" rx="13" ry="15" fill="#fff"/><circle id="pupL" cx="70" cy="88" r="7" fill="#22140a"/><circle id="kilauL" cx="73" cy="85" r="2.2" fill="#fff"/></g>
+          <g id="mataR"><ellipse cx="130" cy="86" rx="13" ry="15" fill="#fff"/><circle id="pupR" cx="130" cy="88" r="7" fill="#22140a"/><circle id="kilauR" cx="133" cy="85" r="2.2" fill="#fff"/></g>
+          <path id="mulut" d="" fill="#5a1f1a" stroke="#3b1410" stroke-width="3" stroke-linejoin="round"/>
+        </g>
+        <g id="zzz" opacity="0" fill="var(--ink)" font-weight="700" font-family="system-ui,sans-serif">
+          <text x="150" y="40" font-size="16">z</text><text x="162" y="26" font-size="20">z</text><text x="176" y="12" font-size="24">Z</text>
+        </g>
+      </svg>
+    </div>
   </section>
 
   <aside id="pKiri" class="hud-saja">
@@ -74,82 +80,82 @@
   </aside>
 
   <section id="obrolan">
-  <div id="log" aria-live="polite"></div>
+    <div id="log" aria-live="polite"></div>
 
-  <form id="f">
-    <button type="button" id="mic" class="alt" aria-label="Bicara">🎤</button>
-    <button type="button" id="bebas" class="alt" aria-pressed="false" aria-label="Mode tangan bebas" title="Mode tangan bebas">🔁</button>
-    <button type="button" id="foto" class="alt" aria-label="Kirim foto" title="Kirim foto">📷</button>
-    <input type="file" id="fotoIn" accept="image/*" hidden>
-    <input id="teks" autocomplete="off" placeholder="Tulis pesan…">
-    <button id="kirim">Kirim</button>
-  </form>
-
-  <details id="ingatPanel">
-    <summary>Ingatan <span id="jmlFakta" class="small"></span></summary>
-    <p class="small" id="lokasiData">Tersimpan di perangkat ini saja.</p>
-    <ul id="fakta"></ul>
-    <form id="fTambah" style="margin-top:8px">
-      <input id="faktaBaru" placeholder="Tambah fakta, mis. Saya mengajar kelas X">
-      <button>Tambah</button>
+    <form id="f">
+      <button type="button" id="mic" class="alt" aria-label="Bicara">🎤</button>
+      <button type="button" id="bebas" class="alt" aria-pressed="false" aria-label="Mode tangan bebas" title="Mode tangan bebas">🔁</button>
+      <button type="button" id="foto" class="alt" aria-label="Kirim foto" title="Kirim foto">📷</button>
+      <input type="file" id="fotoIn" accept="image/*" hidden>
+      <input id="teks" autocomplete="off" placeholder="Tulis pesan…">
+      <button id="kirim">Kirim</button>
     </form>
-    <div class="row">
-      <button type="button" id="hapusFakta" class="alt">Hapus semua ingatan</button>
-      <button type="button" id="hapus" class="alt">Hapus riwayat obrolan</button>
-    </div>
-  </details>
 
-  <details id="set">
-    <summary>Pengaturan</summary>
-    <label for="key">OpenRouter API key</label>
-    <input id="key" class="rahasia" type="text" name="or-key-x" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" placeholder="sk-or-… dari openrouter.ai/settings/keys">
-    <label for="modelFoto">Model untuk foto</label>
-    <input id="modelFoto" value="openrouter/free">
-    <p class="small">Harus model yang bisa membaca gambar (vision). <b>openrouter/free</b> memilih model gratis yang mendukung gambar. Jangan kirim foto siswa atau dokumen berisi data siswa: foto dikirim ke penyedia model gratis.</p>
-    <label for="model">Model</label>
-    <input id="model" value="openrouter/free">
-    <p class="small">Biarkan <b>openrouter/free</b> agar OpenRouter memilih model gratis yang tersedia, atau tempel ID model berakhiran <b>:free</b>.</p>
-    <label for="kode">Kode rahasia Supabase</label>
-    <input id="kode" class="rahasia" type="text" name="sb-kode-x" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" placeholder="Kode yang Anda tulis di file SQL">
-    <p class="small">Kode ini membuka ingatan bersama (HP &amp; iPad) dan data bot kesehatan. Kosongkan bila hanya ingin menyimpan di perangkat ini.</p>
-    <p class="small"><b>Ganti mode dengan perintah</b> (ucapkan atau ketik): "mode pribadi", "mode santai", "mode tutor".
-      Saat mode Tutor, perintah suara tidak bisa keluar dari Tutor (agar siswa tidak membuka mode pribadi);
-      ketik <b>/pribadi</b> atau <b>/santai</b> untuk keluar.</p>
-    <label for="panggilan">Panggilan untuk Anda (untuk sapaan)</label>
-    <input id="panggilan" placeholder="mis. Pak Ade">
-    <label for="nama">Nama asisten</label>
-    <input id="nama" value="Jarvis">
-    <label for="suara">Suara bahasa Indonesia</label>
-    <select id="suara"></select>
-    <label for="suaraEn">Suara bahasa Inggris (mode Tutor)</label>
-    <select id="suaraEn"></select>
-    <label for="dengarSel">Pengenalan suara</label>
-    <select id="dengarSel"><option value="bawaan">Bawaan browser (langsung, kurang akurat)</option><option value="gemini">Gemini (lebih akurat, jeda 1–3 detik)</option></select>
-    <p class="small">Gemini memakai Edge Function "dengar" dan key Gemini yang sudah ada di proyek. Rekaman suara dikirim ke Google untuk ditranskrip. Kalau gagal, otomatis kembali ke bawaan.</p>
-    <label for="fishOn">Suara Fish Audio</label>
-    <select id="fishOn"><option value="off">Mati (pakai suara bawaan)</option><option value="on">Nyala</option></select>
-    <label for="fishId">ID suara Fish untuk bahasa Indonesia</label>
-    <input id="fishId" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="reference_id dari halaman suara di fish.audio">
-    <label for="fishEn">ID suara Fish untuk bahasa Inggris (mode Tutor)</label>
-    <input id="fishEn" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="kosongkan untuk memakai ID bahasa Indonesia">
-    <p class="small">Butuh Edge Function "suara" dan kode rahasia Supabase. Kalau Fish gagal atau kuotanya habis, asisten otomatis memakai suara bawaan.</p>
-    <label for="laju">Kecepatan bicara: <span id="lajuV">1.0</span></label>
-    <input id="laju" type="range" min="0.6" max="1.4" step="0.1" value="1">
-    <div class="row">
-      <button type="button" id="simpan">Simpan</button>
-      <button type="button" id="tes" class="alt">Tes suara</button>
-      <button type="button" id="cekKey" class="alt">Cek API key</button>
-    </div>
-    <p class="small">API key dan kode rahasia hanya disimpan di browser perangkat ini, tidak ada di kode halaman.</p>
-    <label for="temaSel">Tampilan</label>
-    <select id="temaSel"><option value="biasa">Biasa</option><option value="hud">HUD futuristik</option></select>
-    <p class="small">Atau ucapkan/ketik "tampilan HUD" dan "tampilan biasa".</p>
-    <p class="small"><b>Pengingat (lewat Telegram):</b> "ingatkan jam 3 sore minum air", "ingatkan besok pagi bawa flashdisk", "ingatkan hari Senin jam 9 rapat", "ingatkan 2 jam lagi angkat jemuran", berulang: "ingatkan setiap hari jam 9 malam minum air", "ingatkan setiap Senin dan Kamis jam 6.30 bawa laptop", "ingatkan setiap hari kerja jam 6 pagi absen", "ingatkan setiap bulan tanggal 25 bayar listrik", "daftar pengingat", "hapus pengingat minum air".</p>
-    <p class="small"><b>Timer:</b> "timer 10 menit masak mie", "pasang timer setengah jam", "sisa timer", "tambah 5 menit", "jeda timer", "lanjutkan timer", "batalkan timer", "batalkan semua timer". Timer hanya berbunyi selama aplikasi terbuka; layar dijaga tetap menyala selama timer berjalan.</p>
-  </details>
+    <details id="ingatPanel">
+      <summary>Ingatan <span id="jmlFakta" class="small"></span></summary>
+      <p class="small" id="lokasiData">Tersimpan di perangkat ini saja.</p>
+      <ul id="fakta"></ul>
+      <form id="fTambah" style="margin-top:8px">
+        <input id="faktaBaru" placeholder="Tambah fakta, mis. Saya mengajar kelas X">
+        <button>Tambah</button>
+      </form>
+      <div class="row">
+        <button type="button" id="hapusFakta" class="alt">Hapus semua ingatan</button>
+        <button type="button" id="hapus" class="alt">Hapus riwayat obrolan</button>
+      </div>
+    </details>
+
+    <details id="set">
+      <summary>Pengaturan</summary>
+      <label for="key">OpenRouter API key</label>
+      <input id="key" class="rahasia" type="text" name="or-key-x" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" placeholder="sk-or-… dari openrouter.ai/settings/keys">
+      <label for="modelFoto">Model untuk foto</label>
+      <input id="modelFoto" value="openrouter/free">
+      <p class="small">Harus model yang bisa membaca gambar (vision). <b>openrouter/free</b> memilih model gratis yang mendukung gambar. Jangan kirim foto siswa atau dokumen berisi data siswa: foto dikirim ke penyedia model gratis.</p>
+      <label for="model">Model</label>
+      <input id="model" value="openrouter/free">
+      <p class="small">Biarkan <b>openrouter/free</b> agar OpenRouter memilih model gratis yang tersedia, atau tempel ID model berakhiran <b>:free</b>.</p>
+      <label for="kode">Kode rahasia Supabase</label>
+      <input id="kode" class="rahasia" type="text" name="sb-kode-x" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" placeholder="Kode yang Anda tulis di file SQL">
+      <p class="small">Kode ini membuka ingatan bersama (HP &amp; iPad) dan data bot kesehatan. Kosongkan bila hanya ingin menyimpan di perangkat ini.</p>
+      <p class="small"><b>Ganti mode dengan perintah</b> (ucapkan atau ketik): "mode pribadi", "mode santai", "mode tutor".
+        Saat mode Tutor, perintah suara tidak bisa keluar dari Tutor (agar siswa tidak membuka mode pribadi);
+        ketik <b>/pribadi</b> atau <b>/santai</b> untuk keluar.</p>
+      <label for="panggilan">Panggilan untuk Anda (untuk sapaan)</label>
+      <input id="panggilan" placeholder="mis. Pak Ade">
+      <label for="nama">Nama asisten</label>
+      <input id="nama" value="Jarvis">
+      <label for="suara">Suara bahasa Indonesia</label>
+      <select id="suara"></select>
+      <label for="suaraEn">Suara bahasa Inggris (mode Tutor)</label>
+      <select id="suaraEn"></select>
+      <label for="dengarSel">Pengenalan suara</label>
+      <select id="dengarSel"><option value="bawaan">Bawaan browser (langsung, kurang akurat)</option><option value="gemini">Gemini (lebih akurat, jeda 1–3 detik)</option></select>
+      <p class="small">Gemini memakai Edge Function "dengar" dan key Gemini yang sudah ada di proyek. Rekaman suara dikirim ke Google untuk ditranskrip. Kalau gagal, otomatis kembali ke bawaan.</p>
+      <label for="fishOn">Suara Fish Audio</label>
+      <select id="fishOn"><option value="off">Mati (pakai suara bawaan)</option><option value="on">Nyala</option></select>
+      <label for="fishId">ID suara Fish untuk bahasa Indonesia</label>
+      <input id="fishId" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="reference_id dari halaman suara di fish.audio">
+      <label for="fishEn">ID suara Fish untuk bahasa Inggris (mode Tutor)</label>
+      <input id="fishEn" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="kosongkan untuk memakai ID bahasa Indonesia">
+      <p class="small">Butuh Edge Function "suara" dan kode rahasia Supabase. Kalau Fish gagal atau kuotanya habis, asisten otomatis memakai suara bawaan.</p>
+      <label for="laju">Kecepatan bicara: <span id="lajuV">1.0</span></label>
+      <input id="laju" type="range" min="0.6" max="1.4" step="0.1" value="1">
+      <div class="row">
+        <button type="button" id="simpan">Simpan</button>
+        <button type="button" id="tes" class="alt">Tes suara</button>
+        <button type="button" id="cekKey" class="alt">Cek API key</button>
+      </div>
+      <p class="small">API key dan kode rahasia hanya disimpan di browser perangkat ini, tidak ada di kode halaman.</p>
+      <label for="temaSel">Tampilan</label>
+      <select id="temaSel"><option value="biasa">Biasa</option><option value="hud">HUD futuristik</option></select>
+      <p class="small">Atau ucapkan/ketik "tampilan HUD" dan "tampilan biasa".</p>
+      <p class="small"><b>Pengingat (lewat Telegram):</b> "ingatkan jam 3 sore minum air", "ingatkan besok pagi bawa flashdisk", "ingatkan hari Senin jam 9 rapat", "ingatkan 2 jam lagi angkat jemuran", berulang: "ingatkan setiap hari jam 9 malam minum air", "ingatkan setiap Senin dan Kamis jam 6.30 bawa laptop", "ingatkan setiap hari kerja jam 6 pagi absen", "ingatkan setiap bulan tanggal 25 bayar listrik", "daftar pengingat", "hapus pengingat minum air".</p>
+      <p class="small"><b>Timer:</b> "timer 10 menit masak mie", "pasang timer setengah jam", "sisa timer", "tambah 5 menit", "jeda timer", "lanjutkan timer", "batalkan timer", "batalkan semua timer". Timer hanya berbunyi selama aplikasi terbuka; layar dijaga tetap menyala selama timer berjalan.</p>
+    </details>
   </section>
-
 </main>
-<script type="module" src="./js/app.js"></script>
+
+<script type="module" src="js/main.js"></script>
 </body>
 </html>
