@@ -11,6 +11,7 @@ import { mulaiDengar, hentikanDengar } from './stt.js';
 import { tanyaAI } from './openrouter.js';
 import { ingatan, ingat, lupakan } from './db.js';
 import { sapa, KATA_SAPA } from './sapaan.js';
+import { perintahPapan } from './papan.js';
 
 // [rekonstruksi] Timer & draf dipasang di Batch 5. Untuk sekarang hanya
 // deteksi perintah yang tidak tergantung modul tersebut.
@@ -41,7 +42,8 @@ export async function kirimTeks(t){
   // 2. Perintah draf (simpan/batal)
   const drf = perintahDraf(t);
   if (drf) return;
-
+// 2b. Perintah papan tulis
+  if (perintahPapan(t)) return;
   // 3. Ganti mode
   const m = cariMode(t);
   if (m) {
