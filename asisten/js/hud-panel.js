@@ -10,6 +10,7 @@ import { kebutuhanDasar } from './kesehatan.js';
 import { tglLokal } from './lms.js';
 import { renderCuaca } from './cuaca.js';
 import { muatPapan } from './papan.js';
+import { muatSmartwatch } from './smartwatch.js';
 
 // ---------- Jam & tanggal ----------
 function tickJam(){
