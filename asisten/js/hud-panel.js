@@ -201,7 +201,7 @@ function gambarGelombang(){
 }
 
 // ---------- Loop HUD ----------
-let timerJam = null, timerCuaca = null, timerBerita = null, timerAsupan = null;
+let timerSmartwatch = null;
 
 export function mulaiHud(){
   tickJam();
@@ -210,17 +210,23 @@ export function mulaiHud(){
   tickBerita();
   perbaruiAsupan();
   muatPapan();
+  muatSmartwatch();
+
   if (timerJam) clearInterval(timerJam);
   if (timerCuaca) clearInterval(timerCuaca);
   if (timerBerita) clearInterval(timerBerita);
   if (timerAsupan) clearInterval(timerAsupan);
+  if (timerSmartwatch) clearInterval(timerSmartwatch);
+
   timerJam = setInterval(() => { tickJam(); tickStatus(); }, 1000);
   timerCuaca = setInterval(tickCuaca, 15 * 60000);
   timerBerita = setInterval(tickBerita, 10 * 60000);
   timerAsupan = setInterval(perbaruiAsupan, 60000);
-  setInterval(muatPapan,30000);
-}
+  timerSmartwatch = setInterval(muatSmartwatch, 5 * 60000);   // tiap 5 menit
 
+  if (timerPapan) clearInterval(timerPapan);
+  timerPapan = setInterval(muatPapan, 30000);
+}
 // ---------- Hook ke loop wajah: denyut inti, sonar, kecepatan putar ----------
 let terakhirPancar = 0;
 let durasiTerakhir = { p2: 110, p3: 38, p4: 150, p1: 70 };   // detik
