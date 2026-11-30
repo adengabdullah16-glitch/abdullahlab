@@ -1,0 +1,131 @@
+/* =========================================================================
+   hud.css — override tema HUD futuristik
+   ========================================================================= */
+body.hud{
+  --h:#4fe3ff;--h2:#1aa7d6;
+  --hline:rgba(79,227,255,.35);
+  --hpanel:rgba(6,28,44,.62);
+  --ink:#d4f3ff;--muted:#86b8cc;
+  --panel:rgba(6,28,44,.75);--line:rgba(79,227,255,.3);--accent:#1aa7d6;
+  color-scheme:dark;
+  background:radial-gradient(ellipse at 50% 28%,#0a3552 0%,#03131f 45%,#01070d 100%) fixed #01070d;
+  color:var(--ink);
+  font-family:"Rajdhani",system-ui,sans-serif;font-size:17px;
+}
+body.hud::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    repeating-linear-gradient(0deg,rgba(79,227,255,.035) 0 1px,transparent 1px 4px),
+    linear-gradient(90deg,rgba(79,227,255,.05) 1px,transparent 1px) 0 0/44px 44px,
+    linear-gradient(0deg,rgba(79,227,255,.05) 1px,transparent 1px) 0 0/44px 44px;
+}
+body.hud main{
+  position:relative;z-index:1;max-width:1280px;display:grid;gap:14px;
+  grid-template-columns:minmax(0,1fr);
+}
+body.hud #tengah{order:1}
+body.hud #obrolan{order:2}
+body.hud #pKanan{order:3}
+body.hud #pKiri{order:4}
+body.hud aside{display:grid;gap:12px;align-content:start}
+@media(min-width:600px) and (max-width:899px){
+  body.hud #pKanan,body.hud #pKiri{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+}
+@media(min-width:900px){
+  body.hud main{
+    grid-template-columns:minmax(0,1fr) minmax(0,1.55fr) minmax(0,1fr);
+    grid-template-areas:"kiri tengah kanan" "kiri obrolan kanan";
+    align-items:start;
+  }
+  body.hud #pKiri{grid-area:kiri}
+  body.hud #tengah{grid-area:tengah}
+  body.hud #obrolan{grid-area:obrolan}
+  body.hud #pKanan{grid-area:kanan}
+  body.hud #log{height:26vh}
+}
+body.hud h1{font-family:"Share Tech Mono",monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--h);font-size:22px;text-shadow:0 0 10px rgba(79,227,255,.7)}
+body.hud #status{font-family:"Share Tech Mono",monospace;color:var(--muted);font-size:13px}
+body.hud #inti{width:min(88vw,430px);aspect-ratio:1;margin:4px auto}
+body.hud #cincin{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+body.hud #inti .wajah{position:absolute;left:22%;top:22%;width:56%;margin:0}
+#cincin .r{transform-box:view-box;transform-origin:50% 50%}
+#cincin .putar1{animation:putar 70s linear infinite}
+#cincin .putar2{animation:putar 110s linear infinite reverse}
+#cincin .putar3{animation:putar 38s linear infinite}
+#cincin .putar4{animation:putar 150s linear infinite reverse}
+body.berpikir #cincin .putar3{animation-duration:4s}
+body.berpikir #cincin .putar2{animation-duration:14s}
+body.tidur #cincin .r{animation-play-state:paused}
+#cincin text{font-family:"Share Tech Mono",monospace;font-size:13px;letter-spacing:.3em;fill:var(--h);opacity:.85}
+@keyframes putar{to{transform:rotate(360deg)}}
+body.hud .wajah{filter:drop-shadow(0 0 5px rgba(79,227,255,.9)) drop-shadow(0 0 18px rgba(79,227,255,.35))}
+body.hud .wajah.malam{filter:drop-shadow(0 0 4px rgba(79,227,255,.7)) brightness(.85)}
+body.hud #kepalaBulat{fill:rgba(79,227,255,.07);stroke:var(--h);stroke-width:2.5}
+body.hud #alisL,body.hud #alisR{stroke:var(--h)}
+body.hud #mataL ellipse,body.hud #mataR ellipse{fill:rgba(79,227,255,.12);stroke:var(--h);stroke-width:2}
+body.hud #pupL,body.hud #pupR{fill:var(--h)}
+body.hud #mulut{fill:rgba(79,227,255,.22);stroke:var(--h)}
+body.hud #pipiL,body.hud #pipiR{fill:var(--h)}
+body.hud #bayang{display:none}
+body.hud #zzz{fill:var(--h)}
+
+/* Panel HUD */
+.panel{
+  position:relative;background:var(--hpanel);border:1px solid var(--hline);padding:12px 14px 14px;
+  clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);
+  box-shadow:inset 0 0 24px rgba(79,227,255,.06);
+}
+.panel::after{
+  content:"";position:absolute;left:14px;right:14px;top:0;height:2px;
+  background:linear-gradient(90deg,var(--h),transparent);
+}
+.pj{font-family:"Share Tech Mono",monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--h);margin-bottom:8px}
+.jam{font-family:"Share Tech Mono",monospace;font-size:clamp(34px,6vw,46px);line-height:1;color:#e9fbff;text-shadow:0 0 12px rgba(79,227,255,.8);white-space:nowrap}
+.stat{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-family:"Share Tech Mono",monospace;font-size:13px}
+.stat dt{color:var(--muted)}
+.stat dd{margin:0;text-align:right;color:#e9fbff}
+.stat .ok{color:#7dffb3}
+.stat .no{color:#ff9a8a}
+#hGel{display:block;width:100%;height:60px}
+.hlist{margin:0;padding-left:18px;display:grid;gap:8px}
+.hlist a{color:#e9fbff;text-decoration:none;font-weight:600;line-height:1.25}
+.hlist a:hover,.hlist a:focus-visible{text-decoration:underline}
+.besar{font-family:"Share Tech Mono",monospace;font-size:34px;color:#e9fbff;line-height:1;text-shadow:0 0 10px rgba(79,227,255,.6)}
+.bar{height:8px;background:rgba(79,227,255,.12);margin:4px 0 10px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--h2),var(--h));box-shadow:0 0 10px var(--h)}
+.bar i.lebih{background:linear-gradient(90deg,#ffb36b,#ff7a59);box-shadow:0 0 10px #ff7a59}
+.barj{display:flex;justify-content:space-between;gap:8px;font-family:"Share Tech Mono",monospace;font-size:12px;color:var(--muted)}
+.barj b{color:#e9fbff;font-weight:400;white-space:nowrap}
+
+/* Elemen HUD dalam kartu timer */
+body.hud .tmr{
+  background:var(--hpanel);border-color:var(--hline);border-radius:2px;
+  clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);
+}
+body.hud .tmr .wkt{font-family:"Share Tech Mono",monospace;font-weight:400;color:#e9fbff;text-shadow:0 0 10px rgba(79,227,255,.7)}
+body.hud .tmr .prg{background:rgba(79,227,255,.12);border-radius:0}
+body.hud .tmr .prg i{background:linear-gradient(90deg,var(--h2),var(--h));box-shadow:0 0 8px var(--h)}
+body.hud .tmr.bunyi .wkt{color:#ff8a70;text-shadow:0 0 12px #ff5a46}
+
+/* Pribadi vs Tutor */
+body[data-mode=tutor] .pribadi-saja{display:none}
+
+/* Penyesuaian komponen HUD */
+body.hud #log{background:rgba(3,16,26,.7);border-color:var(--hline);border-radius:0}
+body.hud .msg{border-radius:2px}
+body.hud .a{background:rgba(79,227,255,.08);border-left:2px solid var(--h)}
+body.hud .u{background:rgba(26,167,214,.35);color:#fff}
+body.hud .e{background:rgba(255,90,70,.15);color:#ffb3a8}
+body.hud .n{background:none}
+body.hud input,body.hud select{background:rgba(3,16,26,.8);border-color:var(--hline);color:var(--ink);border-radius:2px}
+body.hud button{border-radius:2px;background:var(--h2);color:#00131f}
+body.hud button.alt{background:transparent;color:var(--h);border-color:var(--hline)}
+body.hud button[aria-pressed=true]{background:var(--h);color:#00131f}
+body.hud button.rec{background:#ff5a46;color:#fff}
+body.hud details{background:var(--hpanel);border-color:var(--hline);border-radius:2px}
+body.hud .berita a{color:#e9fbff}
+
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important}
+  #cincin .r{animation:none!important}
+}
