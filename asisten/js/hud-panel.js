@@ -8,6 +8,7 @@ import { awan, rpc } from './supabase.js';
 import { ambilBerita, lalu } from './berita.js';
 import { kebutuhanDasar } from './kesehatan.js';
 import { tglLokal } from './lms.js';
+import { renderCuaca } from './cuaca.js';
 
 // ---------- Jam & tanggal ----------
 function tickJam(){
