@@ -1,6 +1,6 @@
 // =========================================================================
 // hud-panel.js — panel kanan/kiri HUD: jam, tanggal, cuaca, berita,
-//                asupan, gelombang suara, status sistem.
+//                asupan, gelombang suara, status sistem, smartwatch, papan.
 // =========================================================================
 import { $, status } from './dom.js';
 import { S } from './state.js';
@@ -12,15 +12,22 @@ import { renderCuaca } from './cuaca.js';
 import { muatPapan } from './papan.js';
 import { muatSmartwatch } from './smartwatch.js';
 
+// Deklarasi variabel interval di luar fungsi
+let timerJam = null, timerCuaca = null, timerBerita = null;
+let timerAsupan = null, timerSmartwatch = null, timerPapan = null;
+
 // ---------- Jam & tanggal ----------
 function tickJam(){
   const jam = $('hJam');
   if (!jam) return;
   const d = new Date();
   jam.textContent = d.toLocaleTimeString('id-ID', { hour12: false });
-  $('hTgl').textContent = d.toLocaleDateString('id-ID', {
-    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
-  });
+  const tgl = $('hTgl');
+  if (tgl) {
+    tgl.textContent = d.toLocaleDateString('id-ID', {
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+    });
+  }
 }
 
 // ---------- Status sistem ----------
@@ -47,12 +54,13 @@ function tickStatus(){
   }
 }
 
-// ---------- Cuaca (panel kaya, delegasi ke cuaca.js) ----------
+// ---------- Cuaca (delegasi ke cuaca.js) ----------
 async function tickCuaca(){
   const box = $('hCuaca');
   if (!box) return;
   await renderCuaca(box);
 }
+
 // ---------- Berita teratas (panel) ----------
 async function tickBerita(){
   const ol = $('hBerita');
@@ -79,7 +87,7 @@ async function tickBerita(){
   }
 }
 
-// ---------- Asupan hari ini (multi-metrik: kalori, protein, olahraga) ----------
+// ---------- Asupan hari ini ----------
 export async function perbaruiAsupan(){
   const box = $('hAsupan');
   if (!box) return;
@@ -108,25 +116,17 @@ export async function perbaruiAsupan(){
     const olahraga = Math.round((t.oMin + t.oMaks) / 2);
 
     box.replaceChildren();
-    box.appendChild(metrik({
-      judul: 'Kalori',
-      angka: masuk,
-      satuan: 'kkal',
-      nilai: masuk,
-      target: targetKkal,
-      labelKiri: 'masuk',
+    box.appendChild(metrikUI({
+      judul: 'Kalori', angka: masuk, satuan: 'kkal', nilai: masuk,
+      target: targetKkal, labelKiri: 'masuk',
       labelKanan: targetKkal ? 'target ' + targetKkal.toLocaleString('id-ID') : ''
     }));
-    box.appendChild(metrik({
-      judul: 'Protein',
-      angka: protein,
-      satuan: 'g',
-      nilai: protein,
-      target: targetProtein,
-      labelKiri: 'protein',
+    box.appendChild(metrikUI({
+      judul: 'Protein', angka: protein, satuan: 'g', nilai: protein,
+      target: targetProtein, labelKiri: 'protein',
       labelKanan: targetProtein ? 'target ' + targetProtein + ' g' : ''
     }));
-    // Olahraga: tanpa bar, hanya angka + ikon api.
+
     const ol = document.createElement('div');
     ol.className = 'metrik';
     ol.innerHTML = '<div class="metrik-judul">Olahraga</div>';
@@ -147,8 +147,7 @@ export async function perbaruiAsupan(){
   }
 }
 
-// Bangun satu baris metrik (judul, angka, bar, label).
-function metrik({ judul, angka, satuan, nilai, target, labelKiri, labelKanan }){
+function metrikUI({ judul, angka, satuan, nilai, target, labelKiri, labelKanan }){
   const w = document.createElement('div');
   w.className = 'metrik';
   const j = document.createElement('div');
@@ -200,44 +199,9 @@ function gambarGelombang(){
   ctx.stroke();
 }
 
-// ---------- Loop HUD ----------
-let timerSmartwatch = null;
-
-export function mulaiHud(){
-  tickJam();
-  tickStatus();
-  tickCuaca();
-  tickBerita();
-  perbaruiAsupan();
-  muatPapan();
-  muatSmartwatch();
-
-  if (timerJam) clearInterval(timerJam);
-  if (timerCuaca) clearInterval(timerCuaca);
-  if (timerBerita) clearInterval(timerBerita);
-  if (timerAsupan) clearInterval(timerAsupan);
-  if (timerSmartwatch) clearInterval(timerSmartwatch);
-
-  timerJam = setInterval(() => { tickJam(); tickStatus(); }, 1000);
-  timerCuaca = setInterval(tickCuaca, 15 * 60000);
-  timerBerita = setInterval(tickBerita, 10 * 60000);
-  timerAsupan = setInterval(perbaruiAsupan, 60000);
-  timerSmartwatch = setInterval(muatSmartwatch, 5 * 60000);   // tiap 5 menit
-
-  if (timerPapan) clearInterval(timerPapan);
-  timerPapan = setInterval(muatPapan, 30000);
-}
-// ---------- Hook ke loop wajah: denyut inti, sonar, kecepatan putar ----------
+// ---------- Animasi cincin HUD saat bicara ----------
 let terakhirPancar = 0;
-let durasiTerakhir = { p2: 110, p3: 38, p4: 150, p1: 70 };   // detik
 let denyutTerakhir = { r: 140, op: 0.18 };
-
-function setDurasi(el, s){
-  if (!el) return;
-  if (Math.abs(el.__durasi - s) < 0.5) return;   // hindari tulis ulang tiap frame
-  el.__durasi = s;
-  el.style.animationDuration = s + 's';
-}
 
 function pancarSonar(now){
   const g = $('gelombang');
@@ -245,54 +209,86 @@ function pancarSonar(now){
   if (S.target < 0.25) return;
   if (now - terakhirPancar < 200) return;
   terakhirPancar = now;
-  if (g.childElementCount >= 2) g.firstElementChild?.remove();   // maks 2
+  if (g.childElementCount >= 2) g.firstElementChild?.remove();
   const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-  c.setAttribute('cx', 200);
-  c.setAttribute('cy', 200);
-  c.setAttribute('r', 140);
+  c.setAttribute('cx', 200); c.setAttribute('cy', 200); c.setAttribute('r', 140);
   g.appendChild(c);
   setTimeout(() => c.remove(), 1300);
 }
 
 window.__gambarHud = function(){
-  // Gelombang suara panel kiri (tetap dipertahankan)
   if (S.bicara) gambarGelombang();
 
   const dny = $('denyut');
   if (!dny) return;
-  const cincin = $('cincin');
 
-  // Hitung target efek berdasarkan state.
   let targetR = 140, targetOp = 0.18, targetStroke = 4;
   if (S.bicara) {
-    targetR      = 140 + 30 * S.target;
-    targetOp     = 0.18 + 0.40 * S.target;
+    targetR = 140 + 30 * S.target;
+    targetOp = 0.18 + 0.40 * S.target;
     targetStroke = 3 + 4 * S.target;
   } else if (S.mendengar) {
-    // Denyut pelan konstan tanpa amplitudo
-    targetR  = 140 + 8 * Math.sin(performance.now() / 400);
+    targetR = 140 + 8 * Math.sin(performance.now() / 400);
     targetOp = 0.22;
   }
 
-  // Lerp halus agar tidak "kaget".
-  denyutTerakhir.r  += (targetR  - denyutTerakhir.r)  * 0.18;
+  denyutTerakhir.r += (targetR - denyutTerakhir.r) * 0.18;
   denyutTerakhir.op += (targetOp - denyutTerakhir.op) * 0.18;
   dny.setAttribute('r', denyutTerakhir.r.toFixed(1));
   dny.setAttribute('opacity', denyutTerakhir.op.toFixed(3));
   dny.setAttribute('stroke-width', targetStroke.toFixed(1));
 
-  // Kecepatan putar cincin mengikuti state (hanya tulis saat berubah).
-  const p2 = $('cincin')?.querySelector('.putar2');
-  const p3 = $('cincin')?.querySelector('.putar3');
-  const p4 = $('cincin')?.querySelector('.putar4');
-  const p1 = $('cincin')?.querySelector('.putar1');
+  const p2 = document.querySelector('#cincin .putar2');
+  const p3 = document.querySelector('#cincin .putar3');
+  const p4 = document.querySelector('#cincin .putar4');
+  const p1 = document.querySelector('#cincin .putar1');
+
+  const setDurasi = (el, s) => {
+    if (!el || Math.abs((el.__durasi || 0) - s) < 0.5) return;
+    el.__durasi = s;
+    el.style.animationDuration = s + 's';
+  };
+
   let d2 = 110, d3 = 38, d4 = 150, d1 = 70;
-  if (S.bicara)            { d2 = 20;  d3 = 6;  }
-  else if (S.keadaan === 'tidur') { /* biarkan, CSS paused */ }
+  if (S.bicara) { d2 = 20; d3 = 6; }
+  else if (S.keadaan === 'tidur') { /* biarkan */ }
   else if (document.body.classList.contains('berpikir')) { d2 = 14; d3 = 4; }
-  else if (S.mendengar)    { d1 = 30; }
+  else if (S.mendengar) { d1 = 30; }
+
   setDurasi(p1, d1); setDurasi(p2, d2); setDurasi(p3, d3); setDurasi(p4, d4);
 
-  // Sonar hanya saat bicara.
   if (S.bicara) pancarSonar(performance.now());
 };
+
+// ---------- Loop HUD Utama ----------
+export function mulaiHud(){
+  tickJam();
+  tickStatus();
+  tickCuaca();
+  tickBerita();
+  perbaruiAsupan();
+
+  // Panggil papan & smartwatch dengan aman (jika gagal, aplikasi tidak crash)
+  if (typeof muatPapan === 'function') {
+    muatPapan().catch(e => console.warn('Papan gagal dimuat:', e));
+  }
+  if (typeof muatSmartwatch === 'function') {
+    muatSmartwatch().catch(e => console.warn('Smartwatch gagal dimuat:', e));
+  }
+
+  // Bersihkan interval lama
+  if (timerJam) clearInterval(timerJam);
+  if (timerCuaca) clearInterval(timerCuaca);
+  if (timerBerita) clearInterval(timerBerita);
+  if (timerAsupan) clearInterval(timerAsupan);
+  if (timerSmartwatch) clearInterval(timerSmartwatch);
+  if (timerPapan) clearInterval(timerPapan);
+
+  // Set interval baru
+  timerJam = setInterval(() => { tickJam(); tickStatus(); }, 1000);
+  timerCuaca = setInterval(tickCuaca, 15 * 60000);
+  timerBerita = setInterval(tickBerita, 10 * 60000);
+  timerAsupan = setInterval(perbaruiAsupan, 60000);
+  timerSmartwatch = setInterval(() => muatSmartwatch().catch(()=>{}), 5 * 60000);
+  timerPapan = setInterval(() => muatPapan().catch(()=>{}), 30000);
+}
