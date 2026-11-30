@@ -95,7 +95,7 @@ async function tickBerita(){
   }
 }
 
-// ---------- Asupan hari ini ----------
+// ---------- Asupan hari ini (multi-metrik: kalori, protein, olahraga) ----------
 export async function perbaruiAsupan(){
   const box = $('hAsupan');
   if (!box) return;
@@ -106,41 +106,94 @@ export async function perbaruiAsupan(){
     const t = { mMin: 0, mMaks: 0, p: 0, oMin: 0, oMaks: 0 };
     for (const c of d.catatan || []) {
       if (c.tgl !== hariIni) continue;
-      if (c.jenis === 'makan') { t.mMin += +c.kkal_min; t.mMaks += +c.kkal_maks; t.p += +c.protein_g; }
-      else { t.oMin += +c.kkal_min; t.oMaks += +c.kkal_maks; }
+      if (c.jenis === 'makan') {
+        t.mMin += +c.kkal_min; t.mMaks += +c.kkal_maks; t.p += +c.protein_g;
+      } else {
+        t.oMin += +c.kkal_min; t.oMaks += +c.kkal_maks;
+      }
     }
-    const kb = kebutuhanDasar(d.profil) || 0;
-    const masuk = Math.round((t.mMin + t.mMaks) / 2);
-    const persen = kb ? Math.min(100, masuk / kb * 100) : 0;
-    const lebih = kb && masuk > kb * 1.1 ? ' lebih' : '';
+    const profil = d.profil || {};
+    const kb = kebutuhanDasar(profil) || 0;
+    const targetKkal = profil.target_aktif && profil.target_kkal ? +profil.target_kkal : kb;
+    const berat = +profil.berat_kg || 0;
+    const targetProtein = (profil.target_aktif && profil.target_protein)
+      ? +profil.target_protein
+      : (berat ? Math.round(berat * 0.8) : 0);
+    const masuk  = Math.round((t.mMin + t.mMaks) / 2);
+    const protein = Math.round(t.p);
+    const olahraga = Math.round((t.oMin + t.oMaks) / 2);
+
     box.replaceChildren();
+    box.appendChild(metrik({
+      judul: 'Kalori',
+      angka: masuk,
+      satuan: 'kkal',
+      nilai: masuk,
+      target: targetKkal,
+      labelKiri: 'masuk',
+      labelKanan: targetKkal ? 'target ' + targetKkal.toLocaleString('id-ID') : ''
+    }));
+    box.appendChild(metrik({
+      judul: 'Protein',
+      angka: protein,
+      satuan: 'g',
+      nilai: protein,
+      target: targetProtein,
+      labelKiri: 'protein',
+      labelKanan: targetProtein ? 'target ' + targetProtein + ' g' : ''
+    }));
+    // Olahraga: tanpa bar, hanya angka + ikon api.
+    const ol = document.createElement('div');
+    ol.className = 'metrik';
+    ol.innerHTML = '<div class="metrik-judul">Olahraga</div>';
+    if (olahraga > 0) {
+      const baris = document.createElement('div');
+      baris.className = 'metrik-olahraga';
+      baris.innerHTML = `<span class="api">🔥</span><b>${olahraga.toLocaleString('id-ID')}</b><span>kkal terbakar</span>`;
+      ol.appendChild(baris);
+    } else {
+      const kosong = document.createElement('div');
+      kosong.className = 'metrik-kosong';
+      kosong.textContent = 'Belum ada olahraga hari ini.';
+      ol.appendChild(kosong);
+    }
+    box.appendChild(ol);
+  } catch(e) {
+    box.textContent = 'Gagal memuat asupan: ' + e.message;
+  }
+}
 
-    const besar = document.createElement('div');
-    besar.className = 'besar';
-    besar.textContent = masuk ? masuk.toLocaleString('id-ID') : '0';
-    box.appendChild(besar);
-
+// Bangun satu baris metrik (judul, angka, bar, label).
+function metrik({ judul, angka, satuan, nilai, target, labelKiri, labelKanan }){
+  const w = document.createElement('div');
+  w.className = 'metrik';
+  const j = document.createElement('div');
+  j.className = 'metrik-judul';
+  j.textContent = judul;
+  const a = document.createElement('div');
+  a.className = 'metrik-angka';
+  a.textContent = angka.toLocaleString('id-ID');
+  if (satuan) {
+    const s = document.createElement('small');
+    s.textContent = satuan;
+    a.appendChild(s);
+  }
+  w.append(j, a);
+  if (target) {
+    const persen = Math.min(100, nilai / target * 100);
+    const lebih = nilai > target * 1.1;
     const bar = document.createElement('div');
     bar.className = 'bar';
     const i = document.createElement('i');
     i.style.width = persen.toFixed(0) + '%';
     if (lebih) i.className = 'lebih';
     bar.appendChild(i);
-    box.appendChild(bar);
-
     const barj = document.createElement('div');
     barj.className = 'barj';
-    barj.innerHTML = `<span>kkal masuk</span><b>${kb ? 'target ' + kb.toLocaleString('id-ID') : ''}</b>`;
-    box.appendChild(barj);
-
-    const info = document.createElement('div');
-    info.className = 'small';
-    info.style.marginTop = '6px';
-    info.textContent = `Protein ±${Math.round(t.p)} g` + (t.oMaks ? ` · olahraga ${Math.round(t.oMaks)} kkal` : '');
-    box.appendChild(info);
-  } catch(e) {
-    box.textContent = 'Gagal memuat asupan: ' + e.message;
+    barj.innerHTML = `<span>${labelKiri || ''}</span><b>${labelKanan || ''}</b>`;
+    w.append(bar, barj);
   }
+  return w;
 }
 
 // ---------- Gelombang suara ----------
