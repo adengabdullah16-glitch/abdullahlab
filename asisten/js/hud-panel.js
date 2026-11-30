@@ -45,31 +45,12 @@ function tickStatus(){
   }
 }
 
-// ---------- Cuaca (placeholder sederhana) ----------
-// [rekonstruksi] Tidak ada di kode asli; saya buat minimal via Open-Meteo
-// (gratis, tanpa key) memakai koordinat Pandeglang. Bisa Anda ganti.
+// ---------- Cuaca (panel kaya, delegasi ke cuaca.js) ----------
 async function tickCuaca(){
   const box = $('hCuaca');
   if (!box) return;
-  try {
-    const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=-6.31&longitude=106.11&current=temperature_2m,weather_code&timezone=Asia%2FJakarta');
-    if (!r.ok) throw new Error('cuaca ' + r.status);
-    const d = await r.json();
-    const t = d.current?.temperature_2m;
-    const kode = d.current?.weather_code;
-    box.textContent = `${t ?? '?'}°C · ${kodeCuaca(kode)}`;
-  } catch(e) {
-    box.textContent = 'Cuaca tidak tersedia';
-  }
+  await renderCuaca(box);
 }
-
-function kodeCuaca(k){
-  const peta = { 0: 'Cerah', 1: 'Cerah berawan', 2: 'Berawan', 3: 'Mendung',
-    45: 'Berkabut', 48: 'Kabut', 51: 'Gerimis', 61: 'Hujan ringan', 63: 'Hujan', 65: 'Hujan lebat',
-    80: 'Hujan lokal', 95: 'Badai' };
-  return peta[k] || '—';
-}
-
 // ---------- Berita teratas (panel) ----------
 async function tickBerita(){
   const ol = $('hBerita');
