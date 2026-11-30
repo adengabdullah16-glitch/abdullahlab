@@ -1,0 +1,12 @@
+/* =========================================================================
+   wajah.css — SVG wajah, #inti, cincin HUD, animasi ekspresi
+   ========================================================================= */
+.wajah{
+  display:block;width:min(66vw,280px);margin:6px auto 4px;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:filter 2s;
+}
+.wajah.malam{filter:brightness(.82) saturate(.85)}
+
+#inti{position:relative}
+#cincin{display:none}
+body:not(.hud) .hud-saja{display:none}
