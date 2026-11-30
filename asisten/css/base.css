@@ -1,0 +1,47 @@
+/* =========================================================================
+   base.css — variabel, reset, tipografi, tombol, form, details
+   ========================================================================= */
+:root{
+  color-scheme: light dark;
+  --bg: light-dark(#d9efe9, #10201d);
+  --panel: light-dark(#ffffff, #18302b);
+  --ink: light-dark(#14211f, #e8f3f0);
+  --muted: light-dark(#4d615d, #a9c2bc);
+  --face: #f6a25a;
+  --face2: #e4843a;
+  --line: light-dark(#c4ddd6, #2b4a43);
+  --accent: #0d6e63;
+}
+*{box-sizing:border-box;min-width:0}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.5 -apple-system,system-ui,"Segoe UI",sans-serif;
+}
+main{
+  max-width:680px;margin:0 auto;
+  padding:calc(16px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+          calc(16px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+h1{font-size:22px;margin:4px 0 0;text-align:center}
+#status{text-align:center;color:var(--muted);font-size:14px;min-height:21px}
+.small{font-size:13px;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+/* Form & kontrol */
+form{display:flex;gap:8px;margin-top:10px}
+input,select,button{font:inherit;font-size:16px;border-radius:12px}
+input,select{flex:1;padding:10px 12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:100%}
+button{min-width:44px;min-height:44px;padding:0 14px;border:0;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
+button.alt{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+button.rec{background:#c0392b;color:#fff;border-color:#c0392b}
+button[aria-pressed=true]{background:#f6a25a;color:#2a1606;border-color:#f6a25a}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f6a25a;outline-offset:2px}
+
+/* Details & label */
+details{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+summary{cursor:pointer;font-weight:600}
+label{display:block;font-size:14px;color:var(--muted);margin-top:10px}
+
+/* Input rahasia: disamarkan tanpa type=password agar iOS tidak mengisi otomatis */
+.rahasia{-webkit-text-security:disc;text-security:disc}
+.rahasia:focus{-webkit-text-security:none;text-security:none}
