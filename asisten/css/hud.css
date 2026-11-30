@@ -304,3 +304,33 @@ body.mendengar #cincin .putar1{animation-duration:30s}
   .cuaca-jam-ikon{font-size:18px}
   .cuaca-jam-suhu{font-size:12px}
 }
+/* =========================================================================
+   Papan tulis (scratchpad)
+   ========================================================================= */
+#papan ul::-webkit-scrollbar{width:6px}
+#papan ul::-webkit-scrollbar-thumb{background:rgba(79,227,255,.3);border-radius:3px}
+#papan input[type="checkbox"]{
+  appearance:none;
+  -webkit-appearance:none;
+  width:16px;height:16px;
+  border:1.5px solid #4fe3ff;
+  border-radius:2px;
+  background:transparent;
+  position:relative;
+  cursor:pointer;
+  flex:0 0 auto;
+}
+#papan input[type="checkbox"]:checked{
+  background:#4fe3ff;
+  box-shadow:0 0 6px rgba(79,227,255,.6);
+}
+#papan input[type="checkbox"]:checked::after{
+  content:"";
+  position:absolute;
+  left:4px;top:1px;
+  width:5px;height:9px;
+  border:solid #00131f;
+  border-width:0 2px 2px 0;
+  transform:rotate(45deg);
+}
+#papan button:hover{background:rgba(79,227,255,.15) !important}
