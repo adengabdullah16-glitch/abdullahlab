@@ -235,7 +235,72 @@ export function mulaiHud(){
   timerAsupan = setInterval(perbaruiAsupan, 60000);
 }
 
-// Hook ke loop wajah (dipanggil dari wajah.js lewat window.__gambarHud).
+// ---------- Hook ke loop wajah: denyut inti, sonar, kecepatan putar ----------
+let terakhirPancar = 0;
+let durasiTerakhir = { p2: 110, p3: 38, p4: 150, p1: 70 };   // detik
+let denyutTerakhir = { r: 140, op: 0.18 };
+
+function setDurasi(el, s){
+  if (!el) return;
+  if (Math.abs(el.__durasi - s) < 0.5) return;   // hindari tulis ulang tiap frame
+  el.__durasi = s;
+  el.style.animationDuration = s + 's';
+}
+
+function pancarSonar(now){
+  const g = $('gelombang');
+  if (!g) return;
+  if (S.target < 0.25) return;
+  if (now - terakhirPancar < 200) return;
+  terakhirPancar = now;
+  if (g.childElementCount >= 2) g.firstElementChild?.remove();   // maks 2
+  const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  c.setAttribute('cx', 200);
+  c.setAttribute('cy', 200);
+  c.setAttribute('r', 140);
+  g.appendChild(c);
+  setTimeout(() => c.remove(), 1300);
+}
+
 window.__gambarHud = function(){
+  // Gelombang suara panel kiri (tetap dipertahankan)
   if (S.bicara) gambarGelombang();
+
+  const dny = $('denyut');
+  if (!dny) return;
+  const cincin = $('cincin');
+
+  // Hitung target efek berdasarkan state.
+  let targetR = 140, targetOp = 0.18, targetStroke = 4;
+  if (S.bicara) {
+    targetR      = 140 + 30 * S.target;
+    targetOp     = 0.18 + 0.40 * S.target;
+    targetStroke = 3 + 4 * S.target;
+  } else if (S.mendengar) {
+    // Denyut pelan konstan tanpa amplitudo
+    targetR  = 140 + 8 * Math.sin(performance.now() / 400);
+    targetOp = 0.22;
+  }
+
+  // Lerp halus agar tidak "kaget".
+  denyutTerakhir.r  += (targetR  - denyutTerakhir.r)  * 0.18;
+  denyutTerakhir.op += (targetOp - denyutTerakhir.op) * 0.18;
+  dny.setAttribute('r', denyutTerakhir.r.toFixed(1));
+  dny.setAttribute('opacity', denyutTerakhir.op.toFixed(3));
+  dny.setAttribute('stroke-width', targetStroke.toFixed(1));
+
+  // Kecepatan putar cincin mengikuti state (hanya tulis saat berubah).
+  const p2 = $('cincin')?.querySelector('.putar2');
+  const p3 = $('cincin')?.querySelector('.putar3');
+  const p4 = $('cincin')?.querySelector('.putar4');
+  const p1 = $('cincin')?.querySelector('.putar1');
+  let d2 = 110, d3 = 38, d4 = 150, d1 = 70;
+  if (S.bicara)            { d2 = 20;  d3 = 6;  }
+  else if (S.keadaan === 'tidur') { /* biarkan, CSS paused */ }
+  else if (document.body.classList.contains('berpikir')) { d2 = 14; d3 = 4; }
+  else if (S.mendengar)    { d1 = 30; }
+  setDurasi(p1, d1); setDurasi(p2, d2); setDurasi(p3, d3); setDurasi(p4, d4);
+
+  // Sonar hanya saat bicara.
+  if (S.bicara) pancarSonar(performance.now());
 };
