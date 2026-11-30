@@ -1,12 +1,11 @@
 // =========================================================================
 // cuaca.js — panel cuaca kompak: ikon, suhu, 3 metrik, strip 5 jam.
 // Data: Open-Meteo (gratis, tanpa API key). Koordinat Pandeglang.
+// Layout ditulis sebagai inline style agar tidak bisa tertimpa CSS lain.
 // =========================================================================
-import { $ } from './dom.js';
 
 const LAT = -6.31;
 const LON = 106.11;
-const LOKASI = 'Pandeglang';
 const JAM_KE_DEPAN = 5;
 
 // Pemetaan kode WMO → emoji + label.
@@ -41,8 +40,8 @@ const CUACA = {
   99: ['⛈️', 'Badai + hujan es']
 };
 
-export function emojiCuaca(kode){ return (CUACA[kode] || ['❓', '—'])[0]; }
-export function labelCuaca(kode){ return (CUACA[kode] || ['❓', '—'])[1]; }
+function emojiCuaca(kode){ return (CUACA[kode] || ['❓', '—'])[0]; }
+function labelCuaca(kode){ return (CUACA[kode] || ['❓', '—'])[1]; }
 
 function angka(x, desimal = 0){
   const n = Number(x);
@@ -50,7 +49,6 @@ function angka(x, desimal = 0){
   return desimal ? n.toFixed(desimal) : Math.round(n).toString();
 }
 
-// Ambil data cuaca dari Open-Meteo.
 export async function ambilCuaca(){
   const url = 'https://api.open-meteo.com/v1/forecast' +
     `?latitude=${LAT}&longitude=${LON}` +
@@ -63,76 +61,169 @@ export async function ambilCuaca(){
   return r.json();
 }
 
-// Bangun satu elemen jam di strip.
-function jamItem(jam, kode, suhu){
-  const w = document.createElement('div');
-  w.className = 'cuaca-jam-item';
-  const t = document.createElement('div');
-  t.className = 'cuaca-jam-waktu';
-  t.textContent = jam;
-  const i = document.createElement('div');
-  i.className = 'cuaca-jam-ikon';
-  i.textContent = emojiCuaca(kode);
-  const s = document.createElement('div');
-  s.className = 'cuaca-jam-suhu';
-  s.textContent = angka(suhu) + '°';
-  w.append(t, i, s);
-  return w;
+// Helper buat elemen dengan style inline.
+function el(tag, style, text){
+  const e = document.createElement(tag);
+  if (style) Object.assign(e.style, style);
+  if (text != null) e.textContent = text;
+  return e;
 }
 
-// Render panel cuaca ke dalam `box` (#hCuaca).
+// Bangun satu kotak jam di strip.
+function jamItem(jam, kode, suhu){
+  return el('div', {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '2px',
+    padding: '6px 2px',
+    background: 'rgba(79,227,255,.05)',
+    border: '1px solid rgba(79,227,255,.2)',
+    borderRadius: '2px',
+    minWidth: '0'
+  }, null).appendChild
+    ? (() => {
+        const w = el('div', {
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: '2px',
+          padding: '6px 2px',
+          background: 'rgba(79,227,255,.05)',
+          border: '1px solid rgba(79,227,255,.2)',
+          borderRadius: '2px',
+          minWidth: '0'
+        });
+        w.append(
+          el('div', {
+            fontFamily: '"Share Tech Mono", monospace',
+            fontSize: '11px',
+            color: '#86b8cc',
+            lineHeight: '1'
+          }, jam),
+          el('div', {
+            fontSize: '20px',
+            lineHeight: '1'
+          }, emojiCuaca(kode)),
+          el('div', {
+            fontFamily: '"Share Tech Mono", monospace',
+            fontSize: '13px',
+            color: '#e9fbff',
+            textShadow: '0 0 6px rgba(79,227,255,.5)',
+            lineHeight: '1'
+          }, angka(suhu) + '°')
+        );
+        return w;
+      })()
+    : null;
+}
+
 export async function renderCuaca(box){
   if (!box) return;
   box.textContent = 'Memuat…';
+
   let d;
   try { d = await ambilCuaca(); }
   catch(e) {
     box.replaceChildren();
-    const p = document.createElement('div');
-    p.className = 'small';
-    p.textContent = 'Cuaca tidak tersedia.';
-    const b = document.createElement('button');
+    const p = el('div', { fontSize: '13px', color: '#86b8cc' }, 'Cuaca tidak tersedia.');
+    const b = el('button', {
+      marginTop: '6px',
+      padding: '6px 12px',
+      border: '1px solid rgba(79,227,255,.35)',
+      background: 'transparent',
+      color: '#4fe3ff',
+      fontFamily: 'inherit',
+      cursor: 'pointer'
+    }, 'Coba lagi');
     b.type = 'button';
-    b.className = 'alt';
-    b.style.marginTop = '6px';
-    b.textContent = 'Coba lagi';
     b.onclick = () => renderCuaca(box);
     box.append(p, b);
     return;
   }
+
   const c = d.current || {};
   const h = d.hourly || {};
   const kode = c.weather_code;
 
   box.replaceChildren();
 
-  // --- Blok utama: ikon + suhu + label ---
-  const utama = document.createElement('div');
-  utama.className = 'cuaca-utama';
-  const ikon = document.createElement('div');
-  ikon.className = 'cuaca-ikon';
-  ikon.textContent = emojiCuaca(kode);
-  const info = document.createElement('div');
-  info.className = 'cuaca-info';
-  const suhu = document.createElement('div');
-  suhu.className = 'cuaca-suhu';
-  suhu.textContent = angka(c.temperature_2m) + '°C';
-  const label = document.createElement('div');
-  label.className = 'cuaca-label';
-  label.textContent = labelCuaca(kode);
-  info.append(suhu, label);
-  utama.append(ikon, info);
+  // ===== Blok utama: ikon + suhu + label =====
+  const utama = el('div', {
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: '14px',
+    marginBottom: '10px'
+  });
+  utama.append(
+    el('div', {
+      fontSize: '52px',
+      lineHeight: '1',
+      flex: '0 0 auto',
+      filter: 'drop-shadow(0 0 8px rgba(79,227,255,.5))'
+    }, emojiCuaca(kode)),
+    el('div', {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '2px',
+      minWidth: '0',
+      flex: '1 1 auto'
+    }, null)
+  );
+  const info = utama.lastChild;
+  info.append(
+    el('div', {
+      fontFamily: '"Share Tech Mono", monospace',
+      fontSize: '36px',
+      lineHeight: '1',
+      color: '#e9fbff',
+      textShadow: '0 0 10px rgba(79,227,255,.7)'
+    }, angka(c.temperature_2m) + '°C'),
+    el('div', {
+      fontFamily: '"Share Tech Mono", monospace',
+      fontSize: '13px',
+      letterSpacing: '.1em',
+      textTransform: 'uppercase',
+      color: '#86b8cc'
+    }, labelCuaca(kode))
+  );
   box.appendChild(utama);
 
-  // --- Baris metrik: kelembapan, angin, tekanan ---
-  const metrik = document.createElement('div');
-  metrik.className = 'cuaca-metrik';
+  // ===== Baris metrik: 3 kolom sejajar =====
+  const metrik = el('div', {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(3, 1fr)',
+    gap: '6px',
+    padding: '8px 0',
+    borderTop: '1px solid rgba(79,227,255,.3)',
+    borderBottom: '1px solid rgba(79,227,255,.3)'
+  });
   const sel = (ikonTeks, isi, judul) => {
-    const w = document.createElement('div');
+    const w = el('div', {
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: '2px',
+      minWidth: '0',
+      textAlign: 'center'
+    });
     w.title = judul;
-    const s = document.createElement('span');
-    s.textContent = ikonTeks;
-    w.append(s, document.createTextNode(isi));
+    w.append(
+      el('span', { fontSize: '16px', lineHeight: '1' }, ikonTeks),
+      el('span', {
+        fontFamily: '"Share Tech Mono", monospace',
+        fontSize: '12px',
+        color: '#d4f3ff',
+        whiteSpace: 'nowrap',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        maxWidth: '100%'
+      }, isi)
+    );
     return w;
   };
   metrik.append(
@@ -142,38 +233,73 @@ export async function renderCuaca(box){
   );
   box.appendChild(metrik);
 
-  // --- Strip 5 jam ke depan ---
+  // ===== Strip 5 jam ke depan =====
   const times = h.time || [];
   const temps = h.temperature_2m || [];
   const kodes = h.weather_code || [];
   const sekarang = new Date();
-  // Cari indeks jam yang >= sekarang (Open-Meteo mulai dari jam berjalan).
   let mulai = 0;
   for (let i = 0; i < times.length; i++) {
     if (new Date(times[i]) >= sekarang) { mulai = i; break; }
   }
-  // Ambil 5 jam setelah jam sekarang (bukan termasuk sekarang).
   const mulaiSetelah = Math.min(times.length - 1, mulai + 1);
   const potong = [];
   for (let i = mulaiSetelah; i < times.length && potong.length < JAM_KE_DEPAN; i++) {
     potong.push(i);
   }
+
   if (potong.length) {
-    const wrap = document.createElement('div');
-    wrap.className = 'cuaca-jam';
-    const judul = document.createElement('div');
-    judul.className = 'cuaca-jam-judul';
-    judul.textContent = JAM_KE_DEPAN + ' jam ke depan';
-    const strip = document.createElement('div');
-    strip.className = 'cuaca-jam-strip';
+    const wrap = el('div', { marginTop: '10px' });
+    wrap.append(
+      el('div', {
+        fontFamily: '"Share Tech Mono", monospace',
+        fontSize: '11px',
+        letterSpacing: '.12em',
+        textTransform: 'uppercase',
+        color: '#86b8cc',
+        marginBottom: '6px'
+      }, JAM_KE_DEPAN + ' jam ke depan')
+    );
+    const strip = el('div', {
+      display: 'grid',
+      gridTemplateColumns: `repeat(${JAM_KE_DEPAN}, 1fr)`,
+      gap: '4px'
+    });
     for (const i of potong) {
-      const jam = new Date(times[i]).toLocaleTimeString('id-ID', { hour: '2-digit', hour12: false }).slice(0, 2);
-      strip.appendChild(jamItem(jam, kodes[i], temps[i]));
+      const jam = new Date(times[i])
+        .toLocaleTimeString('id-ID', { hour: '2-digit', hour12: false })
+        .slice(0, 2);
+      const w = el('div', {
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: '2px',
+        padding: '6px 2px',
+        background: 'rgba(79,227,255,.05)',
+        border: '1px solid rgba(79,227,255,.2)',
+        borderRadius: '2px',
+        minWidth: '0'
+      });
+      w.append(
+        el('div', {
+          fontFamily: '"Share Tech Mono", monospace',
+          fontSize: '11px',
+          color: '#86b8cc',
+          lineHeight: '1'
+        }, jam),
+        el('div', { fontSize: '20px', lineHeight: '1' }, emojiCuaca(kodes[i])),
+        el('div', {
+          fontFamily: '"Share Tech Mono", monospace',
+          fontSize: '13px',
+          color: '#e9fbff',
+          textShadow: '0 0 6px rgba(79,227,255,.5)',
+          lineHeight: '1'
+        }, angka(temps[i]) + '°')
+      );
+      strip.appendChild(w);
     }
-    wrap.append(judul, strip);
+    wrap.appendChild(strip);
     box.appendChild(wrap);
   }
 }
-
-// Alias untuk hud-panel.js.
-export const LOKASI_NAMA = LOKASI;
