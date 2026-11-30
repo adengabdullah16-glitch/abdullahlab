@@ -1,0 +1,33 @@
+/* =========================================================================
+   kartu.css — timer, draf kalori, berita
+   ========================================================================= */
+/* ===== Timer ===== */
+#timers{display:grid;gap:8px;margin:8px auto 2px;max-width:520px}
+#timers:empty{display:none}
+.tmr{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px;
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;
+}
+.tmr .lbl{font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tmr .wkt{font-size:clamp(30px,8vw,40px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tmr .tbl{display:flex;gap:6px;grid-row:1 / span 2;grid-column:2}
+.tmr .tbl button{min-width:44px;padding:0 10px}
+.tmr .prg{grid-column:1 / -1;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.tmr .prg i{display:block;height:100%;background:var(--accent);transition:width .25s linear}
+.tmr.jeda .wkt{opacity:.55}
+.tmr.bunyi{border-color:#e4573d;animation:kedip 1s steps(2) infinite}
+.tmr.bunyi .wkt{color:#e4573d}
+@keyframes kedip{50%{background:rgba(228,87,61,.18)}}
+@media (prefers-reduced-motion:reduce){.tmr.bunyi{animation:none}}
+
+/* ===== Draf kalori ===== */
+.draf{border:2px solid var(--accent);max-width:92%}
+.draf .aksi{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.draf .aksi button{min-height:40px;font-size:15px}
+
+/* ===== Berita ===== */
+.berita{max-width:96%}
+.berita ol{margin:6px 0 0;padding-left:20px}
+.berita li{margin:6px 0}
+.berita a{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.berita .small{display:block}
