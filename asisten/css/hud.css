@@ -129,3 +129,79 @@ body.hud .berita a{color:#e9fbff}
   *{transition:none!important}
   #cincin .r{animation:none!important}
 }
+/* =========================================================================
+   Penambahan: panel asupan multi-metrik + efek bicara/mendengar
+   ========================================================================= */
+
+/* ---------- Panel asupan: baris metrik ---------- */
+.metrik{margin:0 0 12px}
+.metrik:last-child{margin-bottom:0}
+.metrik-judul{
+  font-family:"Share Tech Mono",monospace;
+  font-size:11px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:2px;
+}
+.metrik-angka{
+  font-family:"Share Tech Mono",monospace;
+  font-size:26px;
+  line-height:1;
+  color:#e9fbff;
+  text-shadow:0 0 8px rgba(79,227,255,.6);
+  margin-bottom:4px;
+}
+.metrik-angka small{
+  font-size:12px;
+  color:var(--muted);
+  text-shadow:none;
+  margin-left:4px;
+}
+.metrik .bar{height:6px;margin:0 0 3px}
+.metrik .barj{font-size:11px}
+.metrik-olahraga{
+  display:flex;
+  align-items:baseline;
+  gap:6px;
+  font-family:"Share Tech Mono",monospace;
+  font-size:13px;
+  color:#ffb36b;
+}
+.metrik-olahraga .api{font-size:15px}
+.metrik-olahraga b{
+  color:#ffd9a8;
+  font-weight:400;
+  font-size:20px;
+  text-shadow:0 0 8px rgba(255,140,90,.6);
+}
+.metrik-kosong{font-size:12px;color:var(--muted);font-style:italic}
+
+/* ---------- Efek bicara: cincin utama lebih cepat + berdenyut ---------- */
+body.bicara #cincin .putar3{animation-duration:6s}
+body.bicara #cincin .putar2{animation-duration:20s}
+body.bicara #cincin .putar4{animation-duration:150s}
+
+/* ---------- Efek mendengar: ring luar dipercepat ringan ---------- */
+body.mendengar #cincin .putar1{animation-duration:30s}
+
+/* ---------- Sonar: lingkaran memancar dari inti saat bicara ---------- */
+#gelombang{pointer-events:none}
+#gelombang circle{
+  fill:none;
+  stroke:var(--h);
+  animation:pancar 1.2s ease-out forwards;
+  filter:drop-shadow(0 0 4px var(--h));
+}
+@keyframes pancar{
+  from{ r:140; opacity:.55; stroke-width:3 }
+  to  { r:200; opacity:0;   stroke-width:1 }
+}
+
+/* ---------- Hormati preferensi kurangi gerak ---------- */
+@media (prefers-reduced-motion:reduce){
+  #gelombang circle{animation:none;opacity:0}
+  body.bicara #cincin .putar3,
+  body.bicara #cincin .putar2,
+  body.mendengar #cincin .putar1{animation-duration:inherit}
+}
