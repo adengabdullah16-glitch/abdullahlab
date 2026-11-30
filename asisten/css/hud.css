@@ -205,3 +205,102 @@ body.mendengar #cincin .putar1{animation-duration:30s}
   body.bicara #cincin .putar2,
   body.mendengar #cincin .putar1{animation-duration:inherit}
 }
+/* =========================================================================
+   Panel cuaca kompak (Opsi A)
+   ========================================================================= */
+.cuaca-utama{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:10px;
+}
+.cuaca-ikon{
+  font-size:46px;
+  line-height:1;
+  filter:drop-shadow(0 0 6px rgba(79,227,255,.5));
+}
+.cuaca-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cuaca-suhu{
+  font-family:"Share Tech Mono",monospace;
+  font-size:34px;
+  line-height:1;
+  color:#e9fbff;
+  text-shadow:0 0 10px rgba(79,227,255,.7);
+}
+.cuaca-label{
+  font-size:13px;
+  color:var(--muted);
+  font-family:"Share Tech Mono",monospace;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+}
+
+.cuaca-metrik{
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:6px;
+  padding:8px 0;
+  border-top:1px solid var(--hline);
+  border-bottom:1px solid var(--hline);
+  font-family:"Share Tech Mono",monospace;
+  font-size:12px;
+  color:var(--ink);
+}
+.cuaca-metrik > div{
+  display:flex;
+  align-items:center;
+  gap:4px;
+  justify-content:center;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.cuaca-metrik > div span{font-size:14px;opacity:.85}
+
+.cuaca-jam{margin-top:10px}
+.cuaca-jam-judul{
+  font-family:"Share Tech Mono",monospace;
+  font-size:11px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:6px;
+}
+.cuaca-jam-strip{
+  display:grid;
+  grid-template-columns:repeat(5, 1fr);
+  gap:4px;
+}
+.cuaca-jam-item{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:2px;
+  padding:6px 2px;
+  background:rgba(79,227,255,.05);
+  border:1px solid rgba(79,227,255,.15);
+  border-radius:2px;
+}
+.cuaca-jam-waktu{
+  font-family:"Share Tech Mono",monospace;
+  font-size:11px;
+  color:var(--muted);
+}
+.cuaca-jam-ikon{font-size:20px;line-height:1}
+.cuaca-jam-suhu{
+  font-family:"Share Tech Mono",monospace;
+  font-size:13px;
+  color:#e9fbff;
+  text-shadow:0 0 6px rgba(79,227,255,.5);
+}
+
+/* Panel sempit (mobile HUD): jaga tetap 5 kolom tapi rapat */
+@media (max-width:480px){
+  .cuaca-ikon{font-size:38px}
+  .cuaca-suhu{font-size:28px}
+  .cuaca-metrik{font-size:11px;gap:4px}
+  .cuaca-jam-strip{gap:3px}
+  .cuaca-jam-item{padding:4px 1px}
+  .cuaca-jam-ikon{font-size:18px}
+  .cuaca-jam-suhu{font-size:12px}
+}
