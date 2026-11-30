@@ -113,13 +113,17 @@ function loop(t){
   S.mataX += (S.tujuanX - S.mataX) * .15;
   S.mataY += (S.tujuanY - S.mataY) * .15;
 
-  gambar(t);
+gambar(t);
 
-  // HUD: gambarHud() dipasang oleh hud-panel.js (Batch 4).
+  // Sinkronkan kelas state ke <body> agar CSS HUD bisa bereaksi.
+  document.body.classList.toggle('bicara', S.bicara);
+  document.body.classList.toggle('mendengar', S.mendengar);
+  document.body.classList.toggle('tidur', S.keadaan === 'tidur');
+
+  // HUD: gambarHud() dipasang oleh hud-panel.js.
   if (document.body.classList.contains('hud') && window.__gambarHud) window.__gambarHud();
 
-  requestAnimationFrame(loop);
-}
+  requestAnimationFrame(loop);}
 
 // ===== Kedip berkala =====
 function jadwalKedip(){
