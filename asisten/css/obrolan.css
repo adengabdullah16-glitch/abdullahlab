@@ -1,0 +1,33 @@
+/* =========================================================================
+   obrolan.css — #log, .msg, #tutorBar, #fakta, .ringkas
+   ========================================================================= */
+#log{
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:12px;height:32vh;overflow-y:auto;
+}
+.msg{
+  margin:6px 0;padding:8px 12px;border-radius:14px;max-width:85%;
+  white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.u{margin-left:auto;background:var(--accent);color:#fff}
+.msg img.fotoKirim{display:block;max-width:220px;width:100%;border-radius:10px;margin-bottom:4px}
+.a{background:light-dark(#eef6f4,#21403a)}
+.e{background:#fde2e1;color:#7a1414}
+.n{margin:6px auto;font-size:13px;color:var(--muted);text-align:center;background:none;padding:2px}
+
+/* ===== Bar topik Tutor ===== */
+#tutorBar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px auto 2px;max-width:560px}
+body:not([data-mode=tutor]) #tutorBar{display:none}
+#tutorBar button{min-height:40px;font-size:15px;padding:0 12px}
+#tutorBar button.akhir{background:#e4573d;color:#fff;border-color:#e4573d}
+
+/* Ringkasan sesi Tutor */
+.ringkas{border:2px solid var(--accent);max-width:94%}
+.ringkas h4{margin:0 0 4px;font-size:16px}
+.ringkas ul{margin:4px 0 8px;padding-left:20px}
+
+/* ===== Ingatan ===== */
+#fakta{list-style:none;padding:0;margin:8px 0 0}
+#fakta li{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+#fakta li span{flex:1;overflow-wrap:anywhere}
+#fakta li button{min-height:36px;min-width:36px;padding:0 10px}
