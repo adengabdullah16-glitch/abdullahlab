@@ -9,6 +9,7 @@ import { ambilBerita, lalu } from './berita.js';
 import { kebutuhanDasar } from './kesehatan.js';
 import { tglLokal } from './lms.js';
 import { renderCuaca } from './cuaca.js';
+import { muatPapan } from './papan.js';
 
 // ---------- Jam & tanggal ----------
 function tickJam(){
@@ -207,6 +208,7 @@ export function mulaiHud(){
   tickCuaca();
   tickBerita();
   perbaruiAsupan();
+  muatPapan();
   if (timerJam) clearInterval(timerJam);
   if (timerCuaca) clearInterval(timerCuaca);
   if (timerBerita) clearInterval(timerBerita);
@@ -215,6 +217,7 @@ export function mulaiHud(){
   timerCuaca = setInterval(tickCuaca, 15 * 60000);
   timerBerita = setInterval(tickBerita, 10 * 60000);
   timerAsupan = setInterval(perbaruiAsupan, 60000);
+  setInterval(muatPapan,30000);
 }
 
 // ---------- Hook ke loop wajah: denyut inti, sonar, kecepatan putar ----------
