@@ -90,6 +90,17 @@ async function susunSapaan(){
       else if (j.kelas?.length) L.push(`Hari ini ada ${j.kelas.length} kelas${sisa.length ? `, berikutnya ${sisa[0].kelas} jam ${sisa[0].mulai.replace(':', '.')}` : ''}.`);
     }
   }
+  // --- Detak jantung semalam ---
+  if (awan()) {
+    try {
+      const hr = await rpc('asisten_smartwatch');
+      if (hr?.hr_stats?.n > 0) {
+        L.push(`Detak jantung hari ini rata-rata ${hr.hr_stats.rata} bpm (min ${hr.hr_stats.min}, max ${hr.hr_stats.max}).`);
+      } else if (hr?.hr_terakhir) {
+        L.push(`Detak jantung terakhir ${hr.hr_terakhir.bpm} bpm.`);
+      }
+    } catch(e) { /* abaikan */ }
+  }
 
   const hari = new Date().getDay(), jam = new Date().getHours();
   if (hari >= 1 && hari <= 5 && jam >= 4 && jam < 13) L.push('Semangat mengajar hari ini!');
