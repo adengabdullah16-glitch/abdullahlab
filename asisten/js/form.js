@@ -139,4 +139,12 @@ export function pasangForm(){
       else status('Modul AR belum siap.');
     });
   }
+  // WebXR (Fase 2: AR 3D)
+  const btn3d = $('ar3d');
+  if (btn3d) {
+    btn3d.addEventListener('click', () => {
+      if (typeof window.__mulaiWebXR === 'function') window.__mulaiWebXR();
+      else status('Modul WebXR belum siap.');
+    });
+  }
 }
