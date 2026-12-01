@@ -17,14 +17,22 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 
-<!-- CSS: urutan wajib (base → komponen → HUD override) -->
+<!-- CSS: urutan wajib (base → komponen → HUD override → AR) -->
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/wajah.css">
 <link rel="stylesheet" href="css/obrolan.css">
 <link rel="stylesheet" href="css/kartu.css">
 <link rel="stylesheet" href="css/hud.css">
+<link rel="stylesheet" href="css/ar.css">
 </head>
 <body>
+
+<!-- ===== AR: kamera & overlay (di luar main agar fixed fullscreen) ===== -->
+<video id="arKamera" autoplay playsinline muted aria-hidden="true"></video>
+<div id="arOverlay" aria-hidden="true"></div>
+<div id="arHint" hidden>Ketuk di mana saja untuk menempatkan wajah · Geser untuk memindah · Cubit untuk zoom · Ketuk dua kali untuk reset</div>
+<div id="arIndikator" hidden>Kamera aktif</div>
+
 <main>
   <section id="tengah">
     <h1 id="judul">Jarvis</h1>
@@ -86,6 +94,7 @@
       <button type="button" id="mic" class="alt" aria-label="Bicara">🎤</button>
       <button type="button" id="bebas" class="alt" aria-pressed="false" aria-label="Mode tangan bebas" title="Mode tangan bebas">🔁</button>
       <button type="button" id="foto" class="alt" aria-label="Kirim foto" title="Kirim foto">📷</button>
+      <button type="button" id="ar" class="alt" aria-pressed="false" aria-label="Mode AR" title="Mode AR (kamera)">🥽</button>
       <input type="file" id="fotoIn" accept="image/*" hidden>
       <input id="teks" autocomplete="off" placeholder="Tulis pesan…">
       <button id="kirim">Kirim</button>
