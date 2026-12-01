@@ -170,6 +170,14 @@ export async function tanyaAI(pesan){
   const sehat = await konteksKesehatan(pesan);
   const hBerita = hookKonteksBerita();
   const berita = hBerita ? await hBerita(pesan) : '';
+   // 2. Ambil data Smartwatch (Tidur/HR) jika relevan
+  let sw = '';
+  if (KATA_TIDUR.test(pesan) && $('kode').value.trim()) {
+    try {
+      sw = await rpc('asisten_smartwatch_teks');
+    } catch(e) { console.warn('Gagal ambil data jam:', e.message); }
+  }
+  
   if (sehat) status('Sedang berpikir…');
 
   const pribadi = MODE[S.mode].pribadi;
