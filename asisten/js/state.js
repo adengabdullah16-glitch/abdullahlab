@@ -41,5 +41,32 @@ export const S = {
   fishMain: false,         // sedang memutar audio Fish
   fishToken: 0,            // counter untuk membatalkan Fish yang berjalan
   rek: null,               // SpeechRecognition
-  daftarSuara: []          // voice bawaan browser
+  daftarSuara: [],         // voice bawaan browser
+  // ===== AR (Fase 1: AR Jendela) =====
+  ar: {
+    aktif: false,          // mode AR sedang aktif
+    stream: null,          // MediaStream kamera
+    video: null,           // elemen <video>
+    overlay: null,         // elemen #arOverlay
+    clone: null,           // SVG wajah clone di overlay
+    raf: null,             // requestAnimationFrame id
+    timerCahaya: null,     // interval cek cahaya
+    anchor: null,          // { x, y } relatif overlay (null = tengah)
+    zoom: 1,               // skala wajah 0.4..3
+    nol: { alpha: 0, beta: 0, gamma: 0 },   // titik nol orientasi
+    rotasi: { alpha: 0, beta: 0, gamma: 0 }, // orientasi saat ini
+    filter: { x: 0, y: 0 }, // low-pass filter offset
+    cahaya: 1,             // 0..1 brightness kamera
+    malam: false,          // hasil deteksi cahaya → redupkan wajah
+    hint: null,            // elemen #arHint
+    indikator: null,       // elemen indikator "KAMERA AKTIF"
+    listeners: [],         // daftar { target, tipe, fn } untuk dibersihkan
+    gesture: {             // state gesture
+      mode: null,          // 'drag' | 'pinch' | null
+      startX: 0, startY: 0,
+      startAnchorX: 0, startAnchorY: 0,
+      startZoom: 1,
+      jarakAwal: 0
+    }
+  }
 };
