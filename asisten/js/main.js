@@ -16,6 +16,7 @@ import './timer.js';
 import './draf-kalori.js';
 import './foto.js';
 import './tutor.js';
+import './ar.js';   // AR Jendela (Fase 1) — auto-register hook window.__toggleAR
 
 // ---------- 1. Isi form dari localStorage ----------
 isiDariLS();
