@@ -1,6 +1,5 @@
 /* =========================================================================
-   ar.css — tema AR Jendela: kamera fullscreen + overlay wajah transparan
-   Hanya aktif saat body.ar. Tidak mengganggu mode biasa / HUD.
+   ar.css — tema AR Jendela (Revisi Anti-Gagal iOS)
    ========================================================================= */
 
 /* ---------- Kamera background ---------- */
@@ -23,10 +22,10 @@
   inset: 0;
   width: 100vw;
   height: 100vh;
-  z-index: 5; /* Dinaikkan agar di atas main */
-  pointer-events: auto; /* Sekarang menerima sentuhan */
+  z-index: 50; /* Pastikan di atas segalanya */
+  pointer-events: auto;
   overflow: hidden;
-  touch-action: none; /* Cegah scroll browser saat menggeser wajah */
+  touch-action: none;
 }
 
 /* ---------- Wajah clone di overlay ---------- */
@@ -38,7 +37,7 @@
   height: auto;
   margin: 0;
   transform-origin: center center;
-  pointer-events: auto; /* Wajah bisa di-drag */
+  pointer-events: auto; 
   cursor: grab;
   filter: drop-shadow(0 0 8px rgba(79,227,255,.55)) drop-shadow(0 0 24px rgba(79,227,255,.25));
   transition: filter .4s;
@@ -57,7 +56,7 @@
   left: 50%;
   bottom: calc(96px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
-  z-index: 6;
+  z-index: 60;
   padding: 8px 16px;
   background: rgba(3, 16, 26, .78);
   border: 1px solid rgba(79, 227, 255, .4);
@@ -81,7 +80,7 @@
   position: fixed;
   top: calc(12px + env(safe-area-inset-top));
   right: calc(12px + env(safe-area-inset-right));
-  z-index: 6;
+  z-index: 60;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -109,35 +108,58 @@
   50%{ opacity: .25; }
 }
 
-/* ---------- Tombol AR di form ---------- */
-#ar{
-  font-family: inherit;
-}
-#ar[aria-pressed="true"]{
-  background: #4fe3ff;
-  color: #00131f;
-  border-color: #4fe3ff;
-  box-shadow: 0 0 12px rgba(79, 227, 255, .6);
-}
+/* =========================================
+   PERUBAHAN UTAMA SAAT AR AKTIF (body.ar)
+   ========================================= */
 
-/* ---------- Body saat AR aktif ---------- */
+/* Background jadi hitam */
 body.ar{
-  background: #000;
+  background: #000 !important;
   overflow: hidden;
 }
+
+/* Munculkan Kamera & Overlay */
 body.ar #arKamera,
 body.ar #arOverlay{
-  display: block;
+  display: block !important;
 }
 
-/* Saat AR: SEMBUNYIKAN UI UTAMA agar layar bersih */
+/* 
+  JANGAN gunakan display:none pada main, karena iOS Safari bisa nge-bug 
+  dan malah menyembunyikan video kamera. 
+  Gunakan opacity: 0 agar "tak terlihat" tapi tetap dirender oleh browser.
+*/
 body.ar main{
-  display: none !important;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
 }
 
-/* Opsional: Tampilkan tombol darurat untuk keluar AR di pojok kiri atas jika dibutuhkan */
-/* (Tombol keluar sudah ada di dalam modul ar.js via event listener keyboard atau UI form, 
-   tapi karena form disembunyikan, kita bisa taruh tombol X di sini jika perlu) */
+/* Tombol darurat keluar AR di pojok kiri atas */
+#arTombolKeluar{
+  display: none;
+  position: fixed;
+  top: calc(16px + env(safe-area-inset-top));
+  left: calc(16px + env(safe-area-inset-left));
+  z-index: 100;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 90, 70, 0.9);
+  color: white;
+  border: 2px solid #fff;
+  font-size: 20px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+body.ar #arTombolKeluar{
+  display: flex;
+}
 
 /* Mode malam (dari deteksi cahaya) */
 body.ar.malam .wajah{
