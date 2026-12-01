@@ -23,10 +23,10 @@
   inset: 0;
   width: 100vw;
   height: 100vh;
-  z-index: 2;
-  pointer-events: none; /* default: klik tembus ke wajah */
+  z-index: 5; /* Dinaikkan agar di atas main */
+  pointer-events: auto; /* Sekarang menerima sentuhan */
   overflow: hidden;
-  touch-action: none;
+  touch-action: none; /* Cegah scroll browser saat menggeser wajah */
 }
 
 /* ---------- Wajah clone di overlay ---------- */
@@ -38,7 +38,7 @@
   height: auto;
   margin: 0;
   transform-origin: center center;
-  pointer-events: auto; /* bisa di-drag */
+  pointer-events: auto; /* Wajah bisa di-drag */
   cursor: grab;
   filter: drop-shadow(0 0 8px rgba(79,227,255,.55)) drop-shadow(0 0 24px rgba(79,227,255,.25));
   transition: filter .4s;
@@ -57,7 +57,7 @@
   left: 50%;
   bottom: calc(96px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
-  z-index: 3;
+  z-index: 6;
   padding: 8px 16px;
   background: rgba(3, 16, 26, .78);
   border: 1px solid rgba(79, 227, 255, .4);
@@ -69,6 +69,7 @@
   color: #4fe3ff;
   pointer-events: none;
   animation: arHintFade 3s ease-in-out infinite;
+  white-space: nowrap;
 }
 @keyframes arHintFade{
   0%, 100%{ opacity: .35; }
@@ -80,7 +81,7 @@
   position: fixed;
   top: calc(12px + env(safe-area-inset-top));
   right: calc(12px + env(safe-area-inset-right));
-  z-index: 4;
+  z-index: 6;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -129,59 +130,14 @@ body.ar #arOverlay{
   display: block;
 }
 
-/* Saat AR: main tetap ada tapi transparan, konten di atas overlay */
+/* Saat AR: SEMBUNYIKAN UI UTAMA agar layar bersih */
 body.ar main{
-  position: relative;
-  z-index: 3;
-  background: transparent;
-  pointer-events: none; /* agar tap di ruang kosong tidak blok */
-}
-body.ar main > *{
-  pointer-events: auto; /* anak-anak main tetap bisa diklik */
+  display: none !important;
 }
 
-/* Sembunyikan bagian yang tidak perlu saat AR */
-body.ar #inti > svg#cincin,
-body.ar #tengah .wajah,
-body.ar #status{
-  display: none;
-}
-
-/* Wajah asli di #inti disembunyikan — clone di overlay yang tampil */
-body.ar #inti{
-  min-height: 40vh; /* jaga jarak agar UI tidak menumpuk */
-}
-
-/* Log chat lebih transparan saat AR */
-body.ar #log{
-  background: rgba(3, 16, 26, .55);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  border-color: rgba(79, 227, 255, .25);
-}
-
-/* Panel HUD tetap terlihat tapi lebih transparan */
-body.ar .panel{
-  background: rgba(6, 28, 44, .55);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-}
-
-/* Tombol & input tetap solid */
-body.ar button,
-body.ar input,
-body.ar select,
-body.ar details{
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-}
-
-/* Timer & tutorBar transparan */
-body.ar .tmr{
-  background: rgba(6, 28, 44, .7);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-}
+/* Opsional: Tampilkan tombol darurat untuk keluar AR di pojok kiri atas jika dibutuhkan */
+/* (Tombol keluar sudah ada di dalam modul ar.js via event listener keyboard atau UI form, 
+   tapi karena form disembunyikan, kita bisa taruh tombol X di sini jika perlu) */
 
 /* Mode malam (dari deteksi cahaya) */
 body.ar.malam .wajah{
