@@ -1,14 +1,14 @@
 // Service worker sederhana untuk Asisten Berwajah.
 // Strategi "jaringan dulu": selalu memakai versi terbaru dari GitHub Pages bila online,
 // dan memakai salinan tersimpan hanya saat offline. Panggilan ke OpenRouter/Supabase/Edge Function tidak disentuh.
-const CACHE = 'asisten-v2';
+const CACHE = 'asisten-v3';
 const SHELL = [
   './', './index.html', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png',
   // CSS di-pre-cache agar tampilan tidak "telanjang" saat offline pertama.
   // File JS dibiarkan on-demand (strategi jaringan-dulu akan menyimpannya).
   './css/base.css', './css/wajah.css', './css/obrolan.css',
-  './css/kartu.css', './css/hud.css'
+  './css/kartu.css', './css/hud.css', './css/ar.css'
 ];
 
 self.addEventListener('install', e => {
