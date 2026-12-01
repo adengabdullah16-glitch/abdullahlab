@@ -17,6 +17,7 @@ import './draf-kalori.js';
 import './foto.js';
 import './tutor.js';
 import './ar.js';   // AR Jendela (Fase 1) — auto-register hook window.__toggleAR
+import './ar-webxr.js';   // WebXR (Fase 2) — auto-register hook window.__mulaiWebXR
 
 // ---------- 1. Isi form dari localStorage ----------
 isiDariLS();
