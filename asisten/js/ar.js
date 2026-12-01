@@ -1,15 +1,11 @@
 // =========================================================================
 // ar.js — AR Jendela (Fase 1): kamera belakang + wajah overlay + orientasi.
-// Diperbaiki: Tap to place, Drag & Drop, Kalibrasi Giroskop, Z-index aman.
 // =========================================================================
 import { $, status, tambah } from './dom.js';
 import { S } from './state.js';
 import { aktif, setEkspresi } from './wajah.js';
 import { bukaKunciSuara } from './suara.js';
 
-// =========================================================================
-// Util
-// =========================================================================
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 function pasangListener(target, tipe, fn, opts){
@@ -24,9 +20,6 @@ function bersihkanListener(){
   S.ar.listeners = [];
 }
 
-// =========================================================================
-// Cek dukungan
-// =========================================================================
 function dukungKamera(){
   return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 }
@@ -46,16 +39,12 @@ async function mintaIzinOrientasi(){
   return true;
 }
 
-// =========================================================================
-// Clone SVG wajah ke overlay
-// =========================================================================
 function cloneWajah(){
   const asli = document.querySelector('#inti > svg.wajah');
   if (!asli) return null;
   const c = asli.cloneNode(true);
   c.removeAttribute('aria-label');
   c.setAttribute('aria-hidden', 'true');
-  // Rename ID agar tidak bentrok dengan yang asli
   c.querySelectorAll('[id]').forEach(n => {
     n.setAttribute('data-ar-id', n.id);
     n.removeAttribute('id');
@@ -67,7 +56,6 @@ function q(node, id){
   return node ? node.querySelector(`[data-ar-id="${id}"]`) : null;
 }
 
-// Sinkronkan ekspresi wajah clone dengan state S
 function sinkronWajahClone(){
   const c = S.ar.clone;
   if (!c) return;
@@ -102,9 +90,6 @@ function sinkronWajahClone(){
   if (pipiR && $('pipiR')) pipiR.setAttribute('opacity', $('pipiR').getAttribute('opacity'));
 }
 
-// =========================================================================
-// Posisi & transform
-// =========================================================================
 function terapkanTransform(){
   const c = S.ar.clone;
   if (!c) return;
@@ -121,9 +106,6 @@ function terapkanTransform(){
   c.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px) scale(${zoom})`;
 }
 
-// =========================================================================
-// Deteksi cahaya (mode malam otomatis)
-// =========================================================================
 function mulaiCekCahaya(){
   if (S.ar.timerCahaya) return;
 
@@ -161,25 +143,18 @@ function hentikanCekCahaya(){
   }
 }
 
-// =========================================================================
-// Orientasi (Giroskop)
-// =========================================================================
 function onOrientasi(e){
   if (!S.ar.aktif) return;
   S.ar.rotasi.alpha = e.alpha || 0;
   S.ar.rotasi.beta  = e.beta  || 0;
   S.ar.rotasi.gamma = e.gamma || 0;
 
-  // Kalibrasi otomatis saat event pertama masuk (hanya sekali)
   if (!S.ar.nolSiap && (e.alpha !== null || e.beta !== null || e.gamma !== null)) {
     S.ar.nol = { ...S.ar.rotasi };
     S.ar.nolSiap = true;
   }
 }
 
-// =========================================================================
-// Gesture: Tap to Place & Drag to Move
-// =========================================================================
 function mulaiGesture(){
   const c = S.ar.clone;
   const overlay = S.ar.overlay;
@@ -190,28 +165,22 @@ function mulaiGesture(){
   let startAnchorX = 0, startAnchorY = 0;
   let lastTap = 0;
 
-  // 1. TAP TO PLACE (Klik di area kosong overlay)
   const onOverlayPointerDown = e => {
-    // Jika yang diklik adalah wajah, biarkan handler wajah yang bekerja
     if (e.target === c) return;
-    
-    // Cegah jika multi-touch (pinch)
     if (e.touches && e.touches.length > 1) return;
 
-    // Double tap untuk reset ke tengah
     const now = Date.now();
     if (now - lastTap < 300) {
       S.ar.anchor = null;
       S.ar.zoom = 1;
       S.ar.filter = { x: 0, y: 0 };
-      S.ar.nol = { ...S.ar.rotasi }; // Kalibrasi ulang
+      S.ar.nol = { ...S.ar.rotasi };
       S.ar.nolSiap = true;
       tampilkanHint();
       return;
     }
     lastTap = now;
 
-    // Teleport wajah ke titik tap
     const rect = overlay.getBoundingClientRect();
     S.ar.anchor = {
       x: e.clientX - rect.left,
@@ -222,19 +191,15 @@ function mulaiGesture(){
     aktif();
   };
 
-  // 2. DRAG TO MOVE (Geser wajah)
   const onWajahPointerDown = e => {
     e.preventDefault();
-    e.stopPropagation(); // Jangan trigger tap overlay
+    e.stopPropagation();
     isDragging = true;
     startX = e.clientX;
     startY = e.clientY;
     const rect = overlay.getBoundingClientRect();
-    
-    // Simpan posisi awal (jika null, artinya dari tengah)
     startAnchorX = S.ar.anchor ? S.ar.anchor.x : rect.width / 2;
     startAnchorY = S.ar.anchor ? S.ar.anchor.y : rect.height / 2;
-    
     sembunyikanHint();
     aktif();
   };
@@ -244,8 +209,6 @@ function mulaiGesture(){
     const rect = overlay.getBoundingClientRect();
     const dx = e.clientX - startX;
     const dy = e.clientY - startY;
-    
-    // Update anchor berdasarkan pergeseran
     S.ar.anchor = {
       x: clamp(startAnchorX + dx, 0, rect.width),
       y: clamp(startAnchorY + dy, 0, rect.height)
@@ -256,7 +219,6 @@ function mulaiGesture(){
     isDragging = false;
   };
 
-  // 3. PINCH TO ZOOM
   let jarakAwal = 0;
   let startZoom = 1;
   const onTouchStart = e => {
@@ -288,9 +250,6 @@ function mulaiGesture(){
   pasangListener(overlay, 'touchend', onTouchEnd, { passive: true });
 }
 
-// =========================================================================
-// Hint
-// =========================================================================
 function tampilkanHint(){
   const h = S.ar.hint;
   if (!h) return;
@@ -308,18 +267,13 @@ function sembunyikanHint(){
   clearTimeout(S.ar._hintTimer);
 }
 
-// =========================================================================
-// Loop render
-// =========================================================================
 function loop(){
   if (!S.ar.aktif) return;
 
-  // Hitung offset orientasi
   const { rotasi, nol } = S.ar;
   let targetX = 0;
   let targetY = 0;
 
-  // Hanya hitung orientasi jika kalibrasi sudah siap
   if (S.ar.nolSiap) {
     let dAlpha = ((rotasi.alpha - nol.alpha + 540) % 360) - 180;
     let dBeta  = rotasi.beta  - nol.beta;
@@ -334,7 +288,6 @@ function loop(){
     targetY = clamp(targetY, -window.innerHeight * 0.4, window.innerHeight * 0.4);
   }
 
-  // Low-pass filter
   S.ar.filter.x += (targetX - S.ar.filter.x) * 0.15;
   S.ar.filter.y += (targetY - S.ar.filter.y) * 0.15;
 
@@ -344,9 +297,6 @@ function loop(){
   S.ar.raf = requestAnimationFrame(loop);
 }
 
-// =========================================================================
-// API publik: aktifkan / matikan
-// =========================================================================
 export async function aktifkanAR(){
   if (S.ar.aktif) return;
 
@@ -390,7 +340,12 @@ export async function aktifkanAR(){
   }
 
   video.srcObject = stream;
-  try { await video.play(); } catch(e){}
+  
+  // iOS Safari kadang butuh delay sedikit agar elemen <video> benar-benar siap
+  document.body.classList.add('ar');
+  setTimeout(() => {
+    video.play().catch(e => console.warn('Video play error:', e));
+  }, 100);
 
   const clone = cloneWajah();
   if (!clone){
@@ -400,7 +355,6 @@ export async function aktifkanAR(){
   }
   overlay.replaceChildren(clone);
 
-  // Simpan state
   S.ar.aktif = true;
   S.ar.stream = stream;
   S.ar.video = video;
@@ -413,9 +367,8 @@ export async function aktifkanAR(){
   S.ar.filter = { x: 0, y: 0 };
   S.ar.cahaya = 1;
   S.ar.malam = false;
-  S.ar.nolSiap = false; // Akan true saat event orientasi pertama masuk
+  S.ar.nolSiap = false;
 
-  document.body.classList.add('ar');
   document.body.classList.remove('malam');
 
   if (indikator) indikator.hidden = false;
@@ -438,6 +391,17 @@ export async function aktifkanAR(){
   const btn = $('ar');
   if (btn) btn.setAttribute('aria-pressed', 'true');
 
+  // Tombol Keluar
+  const btnKeluar = $('arTombolKeluar');
+  if (btnKeluar) {
+    // Hapus listener lama jika ada (mencegah dobel)
+    btnKeluar.onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      matikanAR();
+    };
+  }
+
   status('AR aktif · tap atau geser wajah');
   tambah('🥽 Mode AR aktif. Tap layar untuk menaruh wajah, atau geser wajahnya.', 'n');
 }
@@ -451,7 +415,10 @@ export function matikanAR(){
     S.ar.stream.getTracks().forEach(t => { try { t.stop(); } catch(e) {} });
     S.ar.stream = null;
   }
-  if (S.ar.video){ S.ar.video.srcObject = null; }
+  if (S.ar.video){ 
+    S.ar.video.pause();
+    S.ar.video.srcObject = null; 
+  }
 
   if (S.ar.overlay) S.ar.overlay.replaceChildren();
 
@@ -488,9 +455,6 @@ export function toggleAR(){
   else aktifkanAR();
 }
 
-// =========================================================================
-// Hook global & Event Listener
-// =========================================================================
 window.__toggleAR = toggleAR;
 window.__aktifkanAR = aktifkanAR;
 window.__matikanAR = matikanAR;
@@ -504,11 +468,8 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-// Tombol darurat: Tekan tombol 'Escape' untuk keluar dari AR
 window.addEventListener('keydown', e => {
   if (e.key === 'Escape' && S.ar.aktif) {
     matikanAR();
   }
 });
-
-console.log('[AR] modul siap (Tap to Place & Drag).');
