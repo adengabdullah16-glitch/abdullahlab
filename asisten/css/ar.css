@@ -1,5 +1,6 @@
 /* =========================================================================
-   ar.css — tema AR Jendela (Revisi Anti-Gagal iOS)
+   ar.css — tema AR Jendela: kamera fullscreen + overlay wajah transparan
+   Hanya aktif saat body.ar. Tidak mengganggu mode biasa / HUD.
    ========================================================================= */
 
 /* ---------- Kamera background ---------- */
@@ -22,8 +23,8 @@
   inset: 0;
   width: 100vw;
   height: 100vh;
-  z-index: 50; /* Pastikan di atas segalanya */
-  pointer-events: auto;
+  z-index: 2;
+  pointer-events: none; /* default: klik tembus ke wajah */
   overflow: hidden;
   touch-action: none;
 }
@@ -37,7 +38,7 @@
   height: auto;
   margin: 0;
   transform-origin: center center;
-  pointer-events: auto; 
+  pointer-events: auto; /* bisa di-drag */
   cursor: grab;
   filter: drop-shadow(0 0 8px rgba(79,227,255,.55)) drop-shadow(0 0 24px rgba(79,227,255,.25));
   transition: filter .4s;
@@ -56,7 +57,7 @@
   left: 50%;
   bottom: calc(96px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
-  z-index: 60;
+  z-index: 3;
   padding: 8px 16px;
   background: rgba(3, 16, 26, .78);
   border: 1px solid rgba(79, 227, 255, .4);
@@ -68,7 +69,6 @@
   color: #4fe3ff;
   pointer-events: none;
   animation: arHintFade 3s ease-in-out infinite;
-  white-space: nowrap;
 }
 @keyframes arHintFade{
   0%, 100%{ opacity: .35; }
@@ -80,7 +80,7 @@
   position: fixed;
   top: calc(12px + env(safe-area-inset-top));
   right: calc(12px + env(safe-area-inset-right));
-  z-index: 60;
+  z-index: 4;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -108,57 +108,79 @@
   50%{ opacity: .25; }
 }
 
-/* =========================================
-   PERUBAHAN UTAMA SAAT AR AKTIF (body.ar)
-   ========================================= */
+/* ---------- Tombol AR di form ---------- */
+#ar{
+  font-family: inherit;
+}
+#ar[aria-pressed="true"]{
+  background: #4fe3ff;
+  color: #00131f;
+  border-color: #4fe3ff;
+  box-shadow: 0 0 12px rgba(79, 227, 255, .6);
+}
 
-/* Background jadi hitam */
+/* ---------- Body saat AR aktif ---------- */
 body.ar{
-  background: #000 !important;
+  background: #000;
   overflow: hidden;
 }
-
-/* Munculkan Kamera & Overlay */
 body.ar #arKamera,
 body.ar #arOverlay{
-  display: block !important;
+  display: block;
 }
 
-/* 
-  JANGAN gunakan display:none pada main, karena iOS Safari bisa nge-bug 
-  dan malah menyembunyikan video kamera. 
-  Gunakan opacity: 0 agar "tak terlihat" tapi tetap dirender oleh browser.
-*/
+/* Saat AR: main tetap ada tapi transparan, konten di atas overlay */
 body.ar main{
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
+  position: relative;
+  z-index: 3;
+  background: transparent;
+  pointer-events: none; /* agar tap di ruang kosong tidak blok */
+}
+body.ar main > *{
+  pointer-events: auto; /* anak-anak main tetap bisa diklik */
 }
 
-/* Tombol darurat keluar AR di pojok kiri atas */
-#arTombolKeluar{
+/* Sembunyikan bagian yang tidak perlu saat AR */
+body.ar #inti > svg#cincin,
+body.ar #tengah .wajah,
+body.ar #status{
   display: none;
-  position: fixed;
-  top: calc(16px + env(safe-area-inset-top));
-  left: calc(16px + env(safe-area-inset-left));
-  z-index: 100;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: rgba(255, 90, 70, 0.9);
-  color: white;
-  border: 2px solid #fff;
-  font-size: 20px;
-  font-weight: bold;
-  cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-  align-items: center;
-  justify-content: center;
-  pointer-events: auto;
 }
 
-body.ar #arTombolKeluar{
-  display: flex;
+/* Wajah asli di #inti disembunyikan — clone di overlay yang tampil */
+body.ar #inti{
+  min-height: 40vh; /* jaga jarak agar UI tidak menumpuk */
+}
+
+/* Log chat lebih transparan saat AR */
+body.ar #log{
+  background: rgba(3, 16, 26, .55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border-color: rgba(79, 227, 255, .25);
+}
+
+/* Panel HUD tetap terlihat tapi lebih transparan */
+body.ar .panel{
+  background: rgba(6, 28, 44, .55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+/* Tombol & input tetap solid */
+body.ar button,
+body.ar input,
+body.ar select,
+body.ar details{
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* Timer & tutorBar transparan */
+body.ar .tmr{
+  background: rgba(6, 28, 44, .7);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 }
 
 /* Mode malam (dari deteksi cahaya) */
