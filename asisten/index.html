@@ -26,14 +26,13 @@
 <link rel="stylesheet" href="css/ar.css">
 </head>
 <body>
-  <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
-<script>eruda.init()</script>
 
 <!-- ===== AR: kamera & overlay (di luar main agar fixed fullscreen) ===== -->
 <video id="arKamera" autoplay playsinline muted aria-hidden="true"></video>
 <div id="arOverlay" aria-hidden="true"></div>
 <div id="arHint" hidden>Ketuk di mana saja untuk menempatkan wajah · Geser untuk memindah · Cubit untuk zoom · Ketuk dua kali untuk reset</div>
 <div id="arIndikator" hidden>Kamera aktif</div>
+<button type="button" id="arTombolKeluar" title="Keluar dari mode AR">✕</button>
 
 <main>
   <section id="tengah">
