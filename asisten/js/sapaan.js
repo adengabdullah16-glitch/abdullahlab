@@ -121,6 +121,20 @@ export async function sapa(paksa = false){
     try { top = await ambilBerita({ kategori: 'umum', jumlah: 3 }); }
     catch(e) { console.warn('berita sapaan:', e.message); }
   }
+  // --- Ringkasan Tidur & Kesiapan Tubuh ---
+  if (awan()) {
+    try {
+      const hr = await rpc('asisten_smartwatch');
+      if (hr?.tidur) {
+        const t = hr.tidur;
+        const jam = Math.floor(t.durasi / 60);
+        const menit = t.durasi % 60;
+        let infoTidur = `Semalam Anda tidur ${jam} jam ${menit} menit dengan skor ${t.skor}`;
+        if (t.hrv) infoTidur += `, HRV ${t.hrv} (bagus untuk pemulihan)`;
+        L.push(infoTidur + '.');
+      }
+    } catch(e) { /* abaikan jika error */ }
+  }
   if (top?.item?.length) {
     teks = teks.replace(/ (Semangat mengajar hari ini!|Ada yang bisa saya bantu( hari ini)?\?)$/,
       ` ${top.item.length} berita teratas hari ini ada di layar. $1`);
