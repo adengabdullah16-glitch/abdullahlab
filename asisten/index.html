@@ -92,9 +92,9 @@
 
     <form id="f">
       <button type="button" id="mic" class="alt" aria-label="Bicara">🎤</button>
-      <button type="button" id="bebas" class="alt" aria-pressed="false" aria-label="Mode tangan bebas" title="Mode tangan bebas">🔁</button>
       <button type="button" id="foto" class="alt" aria-label="Kirim foto" title="Kirim foto">📷</button>
       <button type="button" id="ar" class="alt" aria-pressed="false" aria-label="Mode AR" title="Mode AR (kamera)">🥽</button>
+      <button type="button" id="ar3d" class="alt" aria-pressed="false" aria-label="Mode AR 3D (WebXR)" title="Mode AR 3D (WebXR)">📦</button>
       <input type="file" id="fotoIn" accept="image/*" hidden>
       <input id="teks" autocomplete="off" placeholder="Tulis pesan…">
       <button id="kirim">Kirim</button>
@@ -148,7 +148,9 @@
       <label for="fishEn">ID suara Fish untuk bahasa Inggris (mode Tutor)</label>
       <input id="fishEn" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="kosongkan untuk memakai ID bahasa Indonesia">
       <p class="small">Butuh Edge Function "suara" dan kode rahasia Supabase. Kalau Fish gagal atau kuotanya habis, asisten otomatis memakai suara bawaan.</p>
-      <label for="laju">Kecepatan bicara: <span id="lajuV">1.0</span></label>
+      <label 
+        
+        for="laju">Kecepatan bicara: <span id="lajuV">1.0</span></label>
       <input id="laju" type="range" min="0.6" max="1.4" step="0.1" value="1">
       <div class="row">
         <button type="button" id="simpan">Simpan</button>
@@ -164,7 +166,14 @@
     </details>
   </section>
 </main>
-
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    }
+  }
+</script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
