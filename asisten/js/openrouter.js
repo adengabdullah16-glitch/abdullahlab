@@ -38,6 +38,7 @@ export function kunciOR(){
 // Instruksi sistem
 // =========================================================================
 export function instruksi(sehat = '', berita = ''){
+  const KATA_TIDUR = /(tidur|sleep|bangun|istirahat|hrv|kesiapan|stamina)/i;
   const nama = $('nama').value || 'Asisten';
   const m = MODE[S.mode];
   const sekarang = new Date().toLocaleString('id-ID', {
