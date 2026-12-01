@@ -69,13 +69,14 @@ export function instruksi(sehat = '', berita = ''){
 
   return m.gaya(nama) + ` Sekarang ${sekarang}.` +
     (berita ? `\n\n${berita}\n` : '') +
+    (smartwatch ? `\n\nDATA SMARTWATCH:\n${smartwatch}\n` : '') + 
     ` Gunakan pengetahuan tentang pengguna secara wajar, jangan diumbar.` + format + `\n` +
     `Jika pengguna menyampaikan fakta penting tentang dirinya yang berguna untuk percakapan berikutnya ` +
     `(nama, pekerjaan, keluarga, kebiasaan, preferensi, rencana), tambahkan di akhir: ` +
     `[ingat: fakta singkat sudut pandang orang ketiga]. ` +
     `Jangan mengulang fakta yang sudah diketahui. Jika pengguna meminta melupakan sesuatu, ` +
     `tambahkan [lupakan: kata kunci].\n` +
-    `Contoh: [senang] Salam kenal, Pak Ade! [ingat: Nama pengguna Pak Ade, guru SMA]` + tahu +
+    `Contoh: [senang] Salam kenal, Pak Adeng! [ingat: Nama pengguna Pak Adeng, guru SMA]` + tahu +
     // --- PAPAN TULIS ---
     `\n\nPAPAN TULIS: jika pengguna meminta kamu MENCATAT sesuatu di papan ` +
     `(daftar tugas, belanja, poin rapat, hal yang harus diingat), ` +
