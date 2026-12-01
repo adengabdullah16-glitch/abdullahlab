@@ -1,6 +1,6 @@
 // =========================================================================
 // form.js — semua handler form & tombol: kirim teks, mic, bebas, foto
-//            + deteksi perintah (mode/timer/ingat/sapa/draf)
+//            + deteksi perintah (mode/timer/ingat/sapa/draf/AR)
 // =========================================================================
 import { $, status, tambah, simpanLS } from './dom.js';
 import { S } from './state.js';
@@ -22,6 +22,10 @@ const perintahDraf = t => typeof window.__perintahDraf === 'function' ? window._
 const KATA_INGAT = /^(?:tolong\s+)?ingat(?:lah)?\s+(?:bahwa\s+)?(.+)$/i;
 const KATA_LUPA = /^(?:tolong\s+)?lupakan\s+(.+)$/i;
 
+// Perintah AR via teks/suara.
+const KATA_AR = /^(?:tolong\s+)?(?:aktifkan|nyalakan|masuk|buka|mulai|start)\s+(?:mode\s+)?ar[.!\s]*$/i;
+const KATA_AR_MATI = /^(?:tolong\s+)?(?:matikan|tutup|keluar|stop|selesai|akhiri)\s+(?:mode\s+)?ar[.!\s]*$/i;
+
 // Kirim teks (dari form, mic, atau program).
 export async function kirimTeks(t){
   t = String(t || '').trim();
@@ -33,6 +37,16 @@ export async function kirimTeks(t){
   // 0. Bila draf kalori aktif, prioritaskan simpan/batal/koreksi.
   if (S.draf) {
     if (window.__drafUcap && window.__drafUcap(t)) return;
+  }
+
+  // 0b. Perintah AR
+  if (KATA_AR.test(t)) {
+    if (typeof window.__aktifkanAR === 'function') window.__aktifkanAR();
+    return;
+  }
+  if (KATA_AR_MATI.test(t)) {
+    if (typeof window.__matikanAR === 'function') window.__matikanAR();
+    return;
   }
 
   // 1. Perintah timer
@@ -116,4 +130,13 @@ export function pasangForm(){
     if (window.__pilihFoto) window.__pilihFoto();
     else status('Fitur foto aktif setelah Batch 5.');
   });
+
+  // AR: toggle mode AR Jendela
+  const arBtn = $('ar');
+  if (arBtn) {
+    arBtn.addEventListener('click', () => {
+      if (typeof window.__toggleAR === 'function') window.__toggleAR();
+      else status('Modul AR belum siap.');
+    });
+  }
 }
