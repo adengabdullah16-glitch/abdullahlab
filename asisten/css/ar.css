@@ -1,0 +1,211 @@
+/* =========================================================================
+   ar.css — tema AR Jendela: kamera fullscreen + overlay wajah transparan
+   Hanya aktif saat body.ar. Tidak mengganggu mode biasa / HUD.
+   ========================================================================= */
+
+/* ---------- Kamera background ---------- */
+#arKamera{
+  display: none;
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  object-fit: cover;
+  z-index: 0;
+  background: #000;
+  pointer-events: none;
+}
+
+/* ---------- Overlay transparan ---------- */
+#arOverlay{
+  display: none;
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 2;
+  pointer-events: none; /* default: klik tembus ke wajah */
+  overflow: hidden;
+  touch-action: none;
+}
+
+/* ---------- Wajah clone di overlay ---------- */
+#arOverlay .wajah{
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(60vw, 280px);
+  height: auto;
+  margin: 0;
+  transform-origin: center center;
+  pointer-events: auto; /* bisa di-drag */
+  cursor: grab;
+  filter: drop-shadow(0 0 8px rgba(79,227,255,.55)) drop-shadow(0 0 24px rgba(79,227,255,.25));
+  transition: filter .4s;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+#arOverlay .wajah:active{cursor: grabbing}
+#arOverlay .wajah.malam{
+  filter: drop-shadow(0 0 4px rgba(79,227,255,.35)) brightness(.7) saturate(.8);
+}
+
+/* ---------- Hint tap ---------- */
+#arHint{
+  position: fixed;
+  left: 50%;
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 3;
+  padding: 8px 16px;
+  background: rgba(3, 16, 26, .78);
+  border: 1px solid rgba(79, 227, 255, .4);
+  border-radius: 2px;
+  font-family: "Share Tech Mono", monospace;
+  font-size: 12px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: #4fe3ff;
+  pointer-events: none;
+  animation: arHintFade 3s ease-in-out infinite;
+}
+@keyframes arHintFade{
+  0%, 100%{ opacity: .35; }
+  50%     { opacity: 1; }
+}
+
+/* ---------- Indikator KAMERA AKTIF ---------- */
+#arIndikator{
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top));
+  right: calc(12px + env(safe-area-inset-right));
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: rgba(3, 16, 26, .82);
+  border: 1px solid rgba(255, 90, 70, .55);
+  border-radius: 2px;
+  font-family: "Share Tech Mono", monospace;
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: #ff8a70;
+  pointer-events: none;
+}
+#arIndikator::before{
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff5a46;
+  box-shadow: 0 0 8px #ff5a46;
+  animation: arIndikator 1s steps(2) infinite;
+}
+@keyframes arIndikator{
+  50%{ opacity: .25; }
+}
+
+/* ---------- Tombol AR di form ---------- */
+#ar{
+  font-family: inherit;
+}
+#ar[aria-pressed="true"]{
+  background: #4fe3ff;
+  color: #00131f;
+  border-color: #4fe3ff;
+  box-shadow: 0 0 12px rgba(79, 227, 255, .6);
+}
+
+/* ---------- Body saat AR aktif ---------- */
+body.ar{
+  background: #000;
+  overflow: hidden;
+}
+body.ar #arKamera,
+body.ar #arOverlay{
+  display: block;
+}
+
+/* Saat AR: main tetap ada tapi transparan, konten di atas overlay */
+body.ar main{
+  position: relative;
+  z-index: 3;
+  background: transparent;
+  pointer-events: none; /* agar tap di ruang kosong tidak blok */
+}
+body.ar main > *{
+  pointer-events: auto; /* anak-anak main tetap bisa diklik */
+}
+
+/* Sembunyikan bagian yang tidak perlu saat AR */
+body.ar #inti > svg#cincin,
+body.ar #tengah .wajah,
+body.ar #status{
+  display: none;
+}
+
+/* Wajah asli di #inti disembunyikan — clone di overlay yang tampil */
+body.ar #inti{
+  min-height: 40vh; /* jaga jarak agar UI tidak menumpuk */
+}
+
+/* Log chat lebih transparan saat AR */
+body.ar #log{
+  background: rgba(3, 16, 26, .55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border-color: rgba(79, 227, 255, .25);
+}
+
+/* Panel HUD tetap terlihat tapi lebih transparan */
+body.ar .panel{
+  background: rgba(6, 28, 44, .55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+/* Tombol & input tetap solid */
+body.ar button,
+body.ar input,
+body.ar select,
+body.ar details{
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* Timer & tutorBar transparan */
+body.ar .tmr{
+  background: rgba(6, 28, 44, .7);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+/* Mode malam (dari deteksi cahaya) */
+body.ar.malam .wajah{
+  filter: drop-shadow(0 0 4px rgba(79, 227, 255, .35)) brightness(.7) saturate(.8);
+}
+
+/* Hormati preferensi kurangi gerak */
+@media (prefers-reduced-motion: reduce){
+  #arOverlay .wajah,
+  #arHint,
+  #arIndikator::before{
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Mobile: hint lebih dekat ke bawah */
+@media (max-width: 480px){
+  #arHint{
+    bottom: calc(80px + env(safe-area-inset-bottom));
+    font-size: 11px;
+    padding: 6px 12px;
+  }
+  #arOverlay .wajah{
+    width: min(66vw, 240px);
+  }
+}
