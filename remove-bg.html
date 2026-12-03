@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hapus Latar Foto</title>
+<title>Hapus Latar Foto (Aman untuk RAM 2GB)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -16,7 +16,11 @@ h1{font-size:clamp(1.6rem,5vw,2.4rem);font-weight:800;margin:8px 0 4px;letter-sp
 .sub{color:var(--mute);margin:0 0 20px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
 #drop{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:44px 16px;border:2px dashed var(--line);border-radius:14px;background:var(--card);cursor:pointer}
-#drop.over{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--card))}
+/* Fallback untuk browser lama yang tidak mendukung color-mix */
+#drop.over{border-color:var(--acc);background:rgba(14,124,134,0.08)}
+@supports (background: color-mix(in srgb, red 8%, white)) {
+  #drop.over{background:color-mix(in srgb,var(--acc) 8%,var(--card))}
+}
 #drop b{font-size:1.15rem}
 #drop small{color:var(--mute)}
 .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
@@ -60,12 +64,12 @@ input[type=color]{width:44px;height:38px;padding:2px;border:1px solid var(--line
 <main>
 <h1>Hapus latar foto</h1>
 <p class="sub">Diproses langsung di perangkat Anda. Foto tidak dikirim ke server mana pun.</p>
-  <p class="sub">Created by Adeng Abdullah.</p>
+<p class="sub">Created by Adeng Abdullah</p>
 
 <label class="lite" for="lite">
   <input type="checkbox" id="lite">
   <span><b>Mode ringan</b> untuk komputer atau HP lama
-    <small>Memakai model lebih kecil dan memperkecil foto ke 1024 px. Lebih hemat memori dan lebih cepat, tetapi tepi (misalnya rambut) bisa kurang halus.</small>
+    <small id="liteHint">Memakai model lebih kecil dan memperkecil foto ke 768 px. Lebih hemat memori dan lebih cepat, tetapi tepi (misalnya rambut) bisa kurang halus.</small>
   </span>
 </label>
 
@@ -125,10 +129,13 @@ input[type=color]{width:44px;height:38px;padding:2px;border:1px solid var(--line
 </main>
 
 <script type="module">
-import { removeBackground } from "https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm";
+// Gunakan versi 1.7.0 yang lebih baru dan stabil
+import { removeBackground, preload } from "https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm";
 
 const $ = id => document.getElementById(id);
-const MAX = 2000; // sisi terpanjang foto sebelum diproses, agar hemat memori di HP
+// Resolusi lebih rendah untuk mode ringan (RAM 2GB)
+const LITE_MAX = 768; 
+const NORMAL_MAX = 2000;
 const SIZES = [
   {id:'orig', name:'Asli', info:'Mengikuti ukuran foto'},
   {id:'3x4',  name:'Pas foto 3x4', w:354, h:472, info:'3x4 cm, 354x472 px (300 dpi)'},
@@ -138,14 +145,33 @@ const SIZES = [
   {id:'story',name:'Story 9:16', w:1080, h:1920, info:'Story/Status, 1080x1920 px'},
 ];
 const S = {orig:null, cut:null, bg:'transparent', color:'#d62828', g1:'#0e7c86', g2:'#f4d35e', bgImg:null, size:'orig', fit:'cover', name:'foto'};
+let modelPreloaded = false;
 
-// ---- mode ringan aktif otomatis jika browser melaporkan RAM 4 GB atau kurang (Chrome/Edge)
-if(navigator.deviceMemory && navigator.deviceMemory <= 4) $('lite').checked = true;
+// ---- Deteksi RAM & Peringatan
+function checkRAM() {
+    const mem = navigator.deviceMemory;
+    const liteCheckbox = $('lite');
+    
+    if (mem && mem <= 4) {
+        liteCheckbox.checked = true;
+        if (mem <= 2) {
+            // Peringatan khusus untuk RAM 2GB
+            const errEl = $('err');
+            errEl.textContent = '⚠️ RAM komputer Anda hanya 2 GB. Mode ringan diaktifkan otomatis. Tutup aplikasi/tab lain sebelum memproses agar tidak crash.';
+            errEl.style.display = 'block';
+            setTimeout(() => { if(errEl.textContent.includes('RAM komputer')) errEl.style.display = 'none'; }, 8000);
+        }
+    } else if (!mem) {
+        // Browser tidak mendukung deviceMemory (Firefox/Safari)
+        $('liteHint').textContent += ' (Browser Anda tidak melaporkan RAM. Centang manual jika komputer terasa lambat.)';
+    }
+}
+checkRAM();
 
-// ---- pilihan ukuran
+// ---- Pilihan ukuran
 $('sizeChips').innerHTML = SIZES.map((s,i)=>`<label><input type="radio" name="size" value="${s.id}" ${i?'':'checked'}><span>${s.name}</span></label>`).join('');
 
-// ---- pilihan latar
+// ---- Pilihan latar
 function drawBgOpts(){
   const o = $('bgOpts');
   if(S.bg==='color') o.innerHTML = `<input type="color" id="c1" value="${S.color}" aria-label="Warna latar"><span class="chips">${['#ffffff','#d62828','#1d4ed8','#16a34a','#000000'].map(c=>`<button type="button" data-c="${c}" style="background:${c};width:34px;height:34px;padding:0;border-radius:50%" aria-label="${c}"></button>`).join('')}</span>`;
@@ -173,7 +199,7 @@ async function loadBgImg(f){
   render();
 }
 
-// ---- render
+// ---- Render
 function dims(){
   const s = SIZES.find(x=>x.id===S.size);
   $('sizeInfo').textContent = s.info;
@@ -207,43 +233,85 @@ function slide(){
 }
 $('cmp').oninput = slide;
 
-// ---- proses foto
+// ---- Proses Foto (dengan fallback createImageBitmap)
 function showErr(m){const e=$('err'); e.textContent=m; e.style.display=m?'block':'none';}
+
+// Fallback jika createImageBitmap tidak didukung (Safari lama)
+async function safeCreateImageBitmap(source) {
+    if (window.createImageBitmap) {
+        try { return await createImageBitmap(source); } 
+        catch(e) { console.warn("createImageBitmap gagal, pakai fallback", e); }
+    }
+    return new Promise((res, rej) => {
+        const img = new Image();
+        img.onload = () => res(img);
+        img.onerror = rej;
+        img.src = URL.createObjectURL(source);
+    });
+}
+
 async function shrink(file, max){
-  const bmp = await createImageBitmap(file);
+  const bmp = await safeCreateImageBitmap(file);
   const k = Math.min(1, max/Math.max(bmp.width,bmp.height));
   if(k===1) return bmp;
   const c = document.createElement('canvas');
   c.width=Math.round(bmp.width*k); c.height=Math.round(bmp.height*k);
   c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
-  return await createImageBitmap(c);
+  // Jika bmp adalah ImageBitmap, tutup untuk hemat memori
+  if(bmp.close) bmp.close();
+  return await safeCreateImageBitmap(c);
 }
+
 async function handle(file){
   if(!file) return;
   if(!file.type.startsWith('image/')){showErr('File harus berupa gambar (JPG, PNG, atau WebP).'); return;}
   showErr('');
   S.name = file.name.replace(/\.[^.]+$/,'') || 'foto';
+  
+  // Bersihkan hasil sebelumnya
+  if(S.cut && S.cut.close) S.cut.close();
   S.cut = null;
+
   const lite = $('lite').checked;
+  const maxSize = lite ? LITE_MAX : NORMAL_MAX;
+
   try{
-    S.orig = await shrink(file, lite ? 1024 : MAX);
+    S.orig = await shrink(file, maxSize);
   }catch(e){showErr('Foto tidak bisa dibuka. Coba format JPG atau PNG.'); return;}
+  
   $('drop').style.display='none'; $('work').style.display='grid';
   $('cmp').value=50; $('dl').disabled=true;
   render();
+  
   const p=$('prog'), f=$('pf'), m=$('pmsg');
-  p.style.display='block'; f.style.width='3%'; m.textContent='Menyiapkan model AI. Pemakaian pertama bisa agak lama, berikutnya lebih cepat.';
+  p.style.display='block'; f.style.width='3%'; m.textContent='Menyiapkan model AI...';
+  
   try{
-    const cfg = lite ? {model:'isnet_quint8', device:'cpu'} : {};
-    const blob = await removeBackground(await toBlob(S.orig), {
-      ...cfg,
-      progress:(key,cur,tot)=>{
-        const pct = tot ? Math.round(cur/tot*100) : 0;
-        f.style.width = Math.max(3,pct)+'%';
-        m.textContent = key.startsWith('fetch') ? `Mengunduh model AI (${pct}%)` : `Menghapus latar (${pct}%)`;
-      }
-    });
-    S.cut = await createImageBitmap(blob);
+    // Konfigurasi model
+    const model = lite ? 'isnet_quint8' : 'isnet_fp16';
+    const config = { 
+        model: model, 
+        device: lite ? 'cpu' : 'gpu', // Paksa CPU di mode ringan untuk stabilitas
+        progress:(key,cur,tot)=>{
+            const pct = tot ? Math.round(cur/tot*100) : 0;
+            f.style.width = Math.max(3,pct)+'%';
+            m.textContent = key.startsWith('fetch') ? `Mengunduh model (${pct}%)` : `Menghapus latar (${pct}%)`;
+        }
+    };
+
+    // Preload model jika belum (membantu proses terasa lebih cepat)
+    if (!modelPreloaded) {
+        m.textContent = 'Mengunduh model AI (hanya sekali)...';
+        await preload(config).catch(err => console.warn("Preload gagal, lanjut unduh on-demand", err));
+        modelPreloaded = true;
+    }
+
+    const blob = await removeBackground(await toBlob(S.orig), config);
+    
+    // Simpan hasil
+    if(S.cut && S.cut.close) S.cut.close();
+    S.cut = await safeCreateImageBitmap(blob);
+    
     m.textContent='Selesai. Geser penggeser untuk membandingkan.'; f.style.width='100%';
     $('dl').disabled=false;
     render();
@@ -251,16 +319,17 @@ async function handle(file){
   }catch(e){
     console.error(e);
     p.style.display='none';
-    showErr('Gagal menghapus latar. Periksa koneksi internet (model perlu diunduh sekali), lalu coba lagi. Jika memakai foto sangat besar, perkecil dulu.');
+    showErr('Gagal menghapus latar. Periksa koneksi internet (model perlu diunduh sekali), lalu coba lagi. Jika RAM terbatas, pastikan "Mode ringan" tercentang dan tutup aplikasi lain.');
   }
 }
+
 function toBlob(bmp){
   const c=document.createElement('canvas'); c.width=bmp.width; c.height=bmp.height;
   c.getContext('2d').drawImage(bmp,0,0);
   return new Promise(r=>c.toBlob(r,'image/png'));
 }
 
-// ---- unduh
+// ---- Unduh
 $('dl').onclick = ()=>{
   $('aftc').toBlob(b=>{
     const a=document.createElement('a');
@@ -270,12 +339,21 @@ $('dl').onclick = ()=>{
     setTimeout(()=>URL.revokeObjectURL(a.href),4000);
   },'image/png');
 };
+
+// ---- Reset (dengan pembersihan memori)
 $('again').onclick = ()=>{
-  S.orig=S.cut=null; $('work').style.display='none'; $('drop').style.display='flex';
+  if(S.orig && S.orig.close) S.orig.close();
+  if(S.cut && S.cut.close) S.cut.close();
+  if(S.bgImg && S.bgImg.close) S.bgImg.close();
+  S.orig=S.cut=S.bgImg=null;
+  $('work').style.display='none'; $('drop').style.display='flex';
   $('prog').style.display='none'; showErr(''); $('file').value=''; $('cam').value='';
+  // Reset state ke default
+  document.querySelector('input[name="bg"][value="transparent"]').checked = true;
+  S.bg = 'transparent'; drawBgOpts(); 
 };
 
-// ---- input & drag-drop
+// ---- Input & Drag-drop
 $('file').onchange = e=>handle(e.target.files[0]);
 $('cam').onchange = e=>handle(e.target.files[0]);
 $('camBtn').onclick = e=>{e.preventDefault(); e.stopPropagation(); $('cam').click();};
