@@ -31,7 +31,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #work{display:none;grid-template-columns:1fr;gap:16px;margin-top:4px}
 @media(min-width:820px){#work{grid-template-columns:1.4fr 1fr}}
-#stage{position:relative;width:100%;border-radius:10px;overflow:hidden;line-height:0;background:#ddd;touch-action:none}
+#stage{position:relative;width:100%;border-radius:10px;overflow:hidden;line-height:0;background:#ddd}
+#stage.drag{touch-action:none;cursor:grab}
+#stage.grab{cursor:grabbing}
 .ck{background-color:#fff;background-image:linear-gradient(45deg,#cfd6dc 25%,transparent 25%,transparent 75%,#cfd6dc 75%),linear-gradient(45deg,#cfd6dc 25%,transparent 25%,transparent 75%,#cfd6dc 75%);background-size:20px 20px;background-position:0 0,10px 10px}
 #stage canvas{display:block;width:100%;height:auto}
 #aft{position:absolute;inset:0}
@@ -144,7 +146,7 @@ const SIZES = [
   {id:'sq',   name:'Profil 1:1', w:1080, h:1080, info:'Foto profil medsos, 1080x1080 px'},
   {id:'story',name:'Story 9:16', w:1080, h:1920, info:'Story/Status, 1080x1920 px'},
 ];
-const S = {orig:null, cut:null, bg:'transparent', color:'#d62828', g1:'#0e7c86', g2:'#f4d35e', bgImg:null, size:'orig', fit:'cover', name:'foto'};
+const S = {orig:null, cut:null, bg:'transparent', color:'#d62828', g1:'#0e7c86', g2:'#f4d35e', bgImg:null, size:'orig', fit:'cover', name:'foto', px:.5, py:.5};
 let modelPreloaded = false;
 
 // ---- Deteksi RAM & Peringatan
@@ -190,8 +192,8 @@ $('bgOpts').addEventListener('click', e=>{
   const c = e.target.dataset?.c; if(c){S.color=c; $('c1').value=c; render();}
 });
 document.querySelectorAll('input[name=bg]').forEach(r=>r.onchange=()=>{S.bg=r.value; drawBgOpts(); render();});
-document.querySelectorAll('input[name=size]').forEach(r=>r.onchange=()=>{S.size=r.value; render();});
-document.querySelectorAll('input[name=fit]').forEach(r=>r.onchange=()=>{S.fit=r.value; render();});
+document.querySelectorAll('input[name=size]').forEach(r=>r.onchange=()=>{S.size=r.value; S.px=S.py=.5; render();});
+document.querySelectorAll('input[name=fit]').forEach(r=>r.onchange=()=>{S.fit=r.value; S.px=S.py=.5; render();});
 
 async function loadBgImg(f){
   if(!f) return;
@@ -205,24 +207,31 @@ function dims(){
   $('sizeInfo').textContent = s.info;
   return s.w ? [s.w, s.h] : [S.orig.width, S.orig.height];
 }
-function place(ctx, img, w, h, mode){
+function place(ctx, img, w, h, mode, px=.5, py=.5){
   const k = mode==='cover' ? Math.max(w/img.width, h/img.height) : Math.min(w/img.width, h/img.height);
   const iw = img.width*k, ih = img.height*k;
-  ctx.drawImage(img, (w-iw)/2, (h-ih)/2, iw, ih);
+  // mode penuhi bingkai: posisi bisa digeser (px, py = 0..1); mode muat: selalu di tengah
+  const x = mode==='cover' ? -(iw-w)*px : (w-iw)/2;
+  const y = mode==='cover' ? -(ih-h)*py : (h-ih)/2;
+  ctx.drawImage(img, x, y, iw, ih);
 }
 function render(){
   if(!S.orig) return;
   const [w,h] = dims();
+  const kk = Math.max(w/S.orig.width, h/S.orig.height);
+  const canDrag = S.fit==='cover' && (S.orig.width*kk-w>1 || S.orig.height*kk-h>1);
+  $('stage').classList.toggle('drag', canDrag);
+  if(canDrag) $('sizeInfo').textContent += '. Geser foto untuk mengatur posisi.';
   const b = $('bef'), a = $('aftc');
   b.width=a.width=w; b.height=a.height=h;
   const bc = b.getContext('2d'), ac = a.getContext('2d');
   bc.fillStyle='#fff'; bc.fillRect(0,0,w,h);
-  place(bc, S.orig, w, h, S.fit);
+  place(bc, S.orig, w, h, S.fit, S.px, S.py);
   if(!S.cut) return;
   if(S.bg==='color'){ac.fillStyle=S.color; ac.fillRect(0,0,w,h);}
   else if(S.bg==='gradient'){const g=ac.createLinearGradient(0,0,w,h); g.addColorStop(0,S.g1); g.addColorStop(1,S.g2); ac.fillStyle=g; ac.fillRect(0,0,w,h);}
   else if(S.bg==='image' && S.bgImg){place(ac, S.bgImg, w, h, 'cover');}
-  place(ac, S.cut, w, h, S.fit);
+  place(ac, S.cut, w, h, S.fit, S.px, S.py);
   $('stage').classList.toggle('ck', S.bg==='transparent' || (S.bg==='image' && !S.bgImg));
   slide();
 }
@@ -270,7 +279,7 @@ async function handle(file){
   
   // Bersihkan hasil sebelumnya
   if(S.cut && S.cut.close) S.cut.close();
-  S.cut = null;
+  S.cut = null; S.px = S.py = .5;
 
   const lite = $('lite').checked;
   const maxSize = lite ? LITE_MAX : NORMAL_MAX;
@@ -329,6 +338,29 @@ function toBlob(bmp){
   return new Promise(r=>c.toBlob(r,'image/png'));
 }
 
+// ---- Geser posisi foto (mode penuhi bingkai)
+const st = $('stage');
+let drag = null;
+st.addEventListener('pointerdown', e=>{
+  if(!S.orig || !st.classList.contains('drag')) return;
+  st.setPointerCapture(e.pointerId);
+  drag = {x:e.clientX, y:e.clientY, px:S.px, py:S.py};
+  st.classList.add('grab');
+});
+st.addEventListener('pointermove', e=>{
+  if(!drag) return;
+  const [w,h] = dims();
+  const k = Math.max(w/S.orig.width, h/S.orig.height);
+  const sx = S.orig.width*k-w, sy = S.orig.height*k-h;
+  const f = w/st.clientWidth; // piksel kanvas per piksel layar
+  if(sx>1) S.px = Math.min(1, Math.max(0, drag.px - (e.clientX-drag.x)*f/sx));
+  if(sy>1) S.py = Math.min(1, Math.max(0, drag.py - (e.clientY-drag.y)*f/sy));
+  render();
+});
+const endDrag = ()=>{drag=null; st.classList.remove('grab');};
+st.addEventListener('pointerup', endDrag);
+st.addEventListener('pointercancel', endDrag);
+
 // ---- Unduh
 $('dl').onclick = ()=>{
   $('aftc').toBlob(b=>{
@@ -345,7 +377,7 @@ $('again').onclick = ()=>{
   if(S.orig && S.orig.close) S.orig.close();
   if(S.cut && S.cut.close) S.cut.close();
   if(S.bgImg && S.bgImg.close) S.bgImg.close();
-  S.orig=S.cut=S.bgImg=null;
+  S.orig=S.cut=S.bgImg=null; S.px=S.py=.5;
   $('work').style.display='none'; $('drop').style.display='flex';
   $('prog').style.display='none'; showErr(''); $('file').value=''; $('cam').value='';
   // Reset state ke default
