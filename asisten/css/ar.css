@@ -16,6 +16,12 @@
   pointer-events: none;
 }
 
+/* Paksa elemen ini sembunyi jika punya atribut hidden */
+#arIndikator[hidden],
+#arTombolKeluar[hidden] {
+  display: none !important;
+}
+
 /* ---------- Overlay transparan ---------- */
 #arOverlay{
   display: none;
