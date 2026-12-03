@@ -1,6 +1,6 @@
 // =========================================================================
 // ar-webxr.js — WebXR (Fase 2: AR Meja / Plane Detection)
-// Langkah 2: Membuka Kamera & Deteksi Lantai (Hit-Test)
+// Langkah 2 (Revisi): Perbaikan Reference Space untuk Android
 // =========================================================================
 import * as THREE from 'three';
 import { $, status, tambah } from './dom.js';
@@ -9,6 +9,7 @@ import { S } from './state.js';
 let renderer, scene, camera;
 let reticle, hitTestSource, xrSession = null;
 let localSpace = null;
+let viewerSpace = null;
 
 export async function cekDukunganWebXR() {
   if (!navigator.xr) {
@@ -57,7 +58,6 @@ function inisialisasiThree() {
 }
 
 export async function mulaiWebXR() {
-  // Cegah jika sesi sudah aktif
   if (xrSession) {
     tambah('⚠️ Sesi AR 3D sudah aktif.', 'n');
     return;
@@ -71,11 +71,13 @@ export async function mulaiWebXR() {
   if (typeof window.__matikanAR === 'function') window.__matikanAR();
 
   const btnKeluar = $('arKeluar3d');
-  if (btnKeluar) btnKeluar.hidden = false; // Munculkan tombol keluar
+  if (btnKeluar) btnKeluar.hidden = false;
 
   try {
+    // 1. Minta sesi dengan fitur tambahan 'local-floor' atau 'hit-test'
+    // Kita juga menambahkan 'local' ke requiredFeatures agar browser tahu kita butuh ruang lokal
     xrSession = await navigator.xr.requestSession('immersive-ar', {
-      requiredFeatures: ['hit-test'],
+      requiredFeatures: ['hit-test', 'local'],
       optionalFeatures: ['dom-overlay'],
       domOverlay: { root: document.body }
     });
@@ -86,8 +88,17 @@ export async function mulaiWebXR() {
 
     await renderer.xr.setSession(xrSession);
 
-    localSpace = await xrSession.requestReferenceSpace('local');
-    const viewerSpace = await xrSession.requestReferenceSpace('viewer');
+    // 2. Minta ruang referensi 'local' dan 'viewer'
+    // Jika 'local' gagal, kita fallback ke 'viewer' (tapi hit-test butuh 'local' atau 'viewer')
+    try {
+      localSpace = await xrSession.requestReferenceSpace('local');
+    } catch (e) {
+      console.warn("Gagal minta 'local', mencoba 'viewer'...");
+      localSpace = await xrSession.requestReferenceSpace('viewer');
+    }
+
+    // 3. Viewer space untuk hit-test (selalu didukung)
+    viewerSpace = await xrSession.requestReferenceSpace('viewer');
     hitTestSource = await xrSession.requestHitTestSource({ space: viewerSpace });
 
     renderer.setAnimationLoop(onXRFrame);
@@ -100,6 +111,12 @@ export async function mulaiWebXR() {
     tambah('❌ Gagal memulai WebXR: ' + error.message, 'e');
     status('Gagal memulai AR 3D');
     if (btnKeluar) btnKeluar.hidden = true;
+    
+    // Pastikan sesi ditutup jika gagal di tengah jalan
+    if (xrSession) {
+      xrSession.end().catch(() => {});
+      xrSession = null;
+    }
   }
 }
 
@@ -113,8 +130,11 @@ function onXRFrame(time, frame) {
     if (hitTestResults.length > 0) {
       const hit = hitTestResults[0];
       const pose = hit.getPose(localSpace);
-      reticle.visible = true;
-      reticle.matrix.fromArray(pose.transform.matrix);
+      
+      if (pose) {
+        reticle.visible = true;
+        reticle.matrix.fromArray(pose.transform.matrix);
+      }
     } else {
       reticle.visible = false;
     }
@@ -140,7 +160,7 @@ function onSessionEnded() {
   if (btn3d) btn3d.setAttribute('aria-pressed', 'false');
 
   const btnKeluar = $('arKeluar3d');
-  if (btnKeluar) btnKeluar.hidden = true; // Sembunyikan lagi
+  if (btnKeluar) btnKeluar.hidden = true;
 }
 
 export function matikanWebXR() {
@@ -149,11 +169,9 @@ export function matikanWebXR() {
   }
 }
 
-// Daftarkan hook global
 window.__mulaiWebXR = mulaiWebXR;
 window.__matikanWebXR = matikanWebXR;
 
-// Event listener untuk tombol keluar AR 3D
 document.addEventListener('DOMContentLoaded', () => {
   const btnKeluar = $('arKeluar3d');
   if (btnKeluar) {
