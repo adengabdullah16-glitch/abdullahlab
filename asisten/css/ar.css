@@ -215,3 +215,6 @@ body.ar.malam .wajah{
     width: min(66vw, 240px);
   }
 }
+#arKeluar3d[hidden] {
+  display: none !important;
+}
