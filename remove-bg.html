@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hapus Latar Foto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f6;--card:#fff;--ink:#14202b;--mute:#5b6b7a;--line:#d5dde5;--acc:#0e7c86;--acc2:#0a5d65}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1720;--card:#17222d;--ink:#e8eef4;--mute:#97a6b5;--line:#2a3846;--acc:#2bb3bf;--acc2:#5cd0da}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;line-height:1.5}
+main{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:clamp(1.6rem,5vw,2.4rem);font-weight:800;margin:8px 0 4px;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+#drop{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:44px 16px;border:2px dashed var(--line);border-radius:14px;background:var(--card);cursor:pointer}
+#drop.over{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--card))}
+#drop b{font-size:1.15rem}
+#drop small{color:var(--mute)}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+button,.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 16px;border-radius:10px;cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.pri:hover{background:var(--acc2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#work{display:none;grid-template-columns:1fr;gap:16px;margin-top:4px}
+@media(min-width:820px){#work{grid-template-columns:1.4fr 1fr}}
+#stage{position:relative;width:100%;border-radius:10px;overflow:hidden;line-height:0;background:#ddd;touch-action:none}
+.ck{background-color:#fff;background-image:linear-gradient(45deg,#cfd6dc 25%,transparent 25%,transparent 75%,#cfd6dc 75%),linear-gradient(45deg,#cfd6dc 25%,transparent 25%,transparent 75%,#cfd6dc 75%);background-size:20px 20px;background-position:0 0,10px 10px}
+#stage canvas{display:block;width:100%;height:auto}
+#aft{position:absolute;inset:0}
+#bef{display:block}
+#bar{position:absolute;top:0;bottom:0;width:3px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);pointer-events:none}
+#cmp{width:100%;margin-top:10px;accent-color:var(--acc)}
+.lbl{display:flex;justify-content:space-between;color:var(--mute);font-size:.85rem}
+#prog{display:none;margin-top:14px}
+#prog .t{height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+#prog .f{height:100%;width:0;background:var(--acc);transition:width .2s}
+#pmsg{font-size:.9rem;color:var(--mute);margin:6px 0 0}
+fieldset{border:0;padding:0;margin:0 0 16px}
+legend{font-weight:800;margin-bottom:8px;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{cursor:pointer}
+.chips input{position:absolute;opacity:0}
+.chips span{display:inline-block;padding:7px 12px;border:1px solid var(--line);border-radius:999px;font-size:.9rem;background:var(--card)}
+.chips input:checked+span{background:var(--acc);border-color:var(--acc);color:#fff}
+.chips input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.opts{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+input[type=color]{width:44px;height:38px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.hint{color:var(--mute);font-size:.85rem;margin:6px 0 0}
+#err{display:none;color:#c0392b;margin-top:12px;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>Hapus latar foto</h1>
+<p class="sub">Diproses langsung di perangkat Anda. Foto tidak dikirim ke server mana pun.</p>
+
+<label id="drop" for="file" tabindex="0">
+  <b>Tarik foto ke sini, atau ketuk untuk memilih</b>
+  <small>JPG, PNG, atau WebP</small>
+  <span class="row">
+    <span class="btn pri">Pilih foto</span>
+    <button type="button" id="camBtn">Ambil foto</button>
+  </span>
+</label>
+<input type="file" id="file" accept="image/*" hidden>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden>
+
+<div id="prog"><div class="t"><div class="f" id="pf"></div></div><p id="pmsg"></p></div>
+<div id="err" role="alert"></div>
+
+<section id="work">
+  <div class="card">
+    <div id="stage" class="ck">
+      <canvas id="bef"></canvas>
+      <div id="aft"><canvas id="aftc"></canvas></div>
+      <div id="bar"></div>
+    </div>
+    <input type="range" id="cmp" min="0" max="100" value="50" aria-label="Geser perbandingan sebelum dan sesudah">
+    <div class="lbl"><span>Sebelum</span><span>Sesudah</span></div>
+  </div>
+
+  <div class="card">
+    <fieldset>
+      <legend>Latar baru</legend>
+      <div class="chips" id="bgChips">
+        <label><input type="radio" name="bg" value="transparent" checked><span>Transparan</span></label>
+        <label><input type="radio" name="bg" value="color"><span>Warna</span></label>
+        <label><input type="radio" name="bg" value="gradient"><span>Gradasi</span></label>
+        <label><input type="radio" name="bg" value="image"><span>Foto</span></label>
+      </div>
+      <div class="opts" id="bgOpts"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Ukuran</legend>
+      <div class="chips" id="sizeChips"></div>
+      <div class="chips" style="margin-top:10px">
+        <label><input type="radio" name="fit" value="cover" checked><span>Penuhi bingkai</span></label>
+        <label><input type="radio" name="fit" value="contain"><span>Muat seluruhnya</span></label>
+      </div>
+      <p class="hint" id="sizeInfo"></p>
+    </fieldset>
+
+    <div class="row" style="justify-content:flex-start">
+      <button class="pri" id="dl">Unduh PNG</button>
+      <button id="again">Foto lain</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<script type="module">
+import { removeBackground } from "https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm";
+
+const $ = id => document.getElementById(id);
+const MAX = 2000; // sisi terpanjang foto sebelum diproses, agar hemat memori di HP
+const SIZES = [
+  {id:'orig', name:'Asli', info:'Mengikuti ukuran foto'},
+  {id:'3x4',  name:'Pas foto 3x4', w:354, h:472, info:'3x4 cm, 354x472 px (300 dpi)'},
+  {id:'4x6',  name:'Pas foto 4x6', w:472, h:709, info:'4x6 cm, 472x709 px (300 dpi)'},
+  {id:'2x3',  name:'Pas foto 2x3', w:236, h:354, info:'2x3 cm, 236x354 px (300 dpi)'},
+  {id:'sq',   name:'Profil 1:1', w:1080, h:1080, info:'Foto profil medsos, 1080x1080 px'},
+  {id:'story',name:'Story 9:16', w:1080, h:1920, info:'Story/Status, 1080x1920 px'},
+];
+const S = {orig:null, cut:null, bg:'transparent', color:'#d62828', g1:'#0e7c86', g2:'#f4d35e', bgImg:null, size:'orig', fit:'cover', name:'foto'};
+
+// ---- pilihan ukuran
+$('sizeChips').innerHTML = SIZES.map((s,i)=>`<label><input type="radio" name="size" value="${s.id}" ${i?'':'checked'}><span>${s.name}</span></label>`).join('');
+
+// ---- pilihan latar
+function drawBgOpts(){
+  const o = $('bgOpts');
+  if(S.bg==='color') o.innerHTML = `<input type="color" id="c1" value="${S.color}" aria-label="Warna latar"><span class="chips">${['#ffffff','#d62828','#1d4ed8','#16a34a','#000000'].map(c=>`<button type="button" data-c="${c}" style="background:${c};width:34px;height:34px;padding:0;border-radius:50%" aria-label="${c}"></button>`).join('')}</span>`;
+  else if(S.bg==='gradient') o.innerHTML = `<input type="color" id="g1" value="${S.g1}" aria-label="Warna awal"><input type="color" id="g2" value="${S.g2}" aria-label="Warna akhir">`;
+  else if(S.bg==='image') o.innerHTML = `<label class="btn" for="bgf">Pilih foto latar</label><input type="file" id="bgf" accept="image/*" hidden>`;
+  else o.innerHTML = '';
+}
+$('bgOpts').addEventListener('input', e=>{
+  if(e.target.id==='c1') S.color=e.target.value;
+  if(e.target.id==='g1') S.g1=e.target.value;
+  if(e.target.id==='g2') S.g2=e.target.value;
+  if(e.target.id==='bgf') loadBgImg(e.target.files[0]);
+  render();
+});
+$('bgOpts').addEventListener('click', e=>{
+  const c = e.target.dataset?.c; if(c){S.color=c; $('c1').value=c; render();}
+});
+document.querySelectorAll('input[name=bg]').forEach(r=>r.onchange=()=>{S.bg=r.value; drawBgOpts(); render();});
+document.querySelectorAll('input[name=size]').forEach(r=>r.onchange=()=>{S.size=r.value; render();});
+document.querySelectorAll('input[name=fit]').forEach(r=>r.onchange=()=>{S.fit=r.value; render();});
+
+async function loadBgImg(f){
+  if(!f) return;
+  S.bgImg = await createImageBitmap(f);
+  render();
+}
+
+// ---- render
+function dims(){
+  const s = SIZES.find(x=>x.id===S.size);
+  $('sizeInfo').textContent = s.info;
+  return s.w ? [s.w, s.h] : [S.orig.width, S.orig.height];
+}
+function place(ctx, img, w, h, mode){
+  const k = mode==='cover' ? Math.max(w/img.width, h/img.height) : Math.min(w/img.width, h/img.height);
+  const iw = img.width*k, ih = img.height*k;
+  ctx.drawImage(img, (w-iw)/2, (h-ih)/2, iw, ih);
+}
+function render(){
+  if(!S.orig) return;
+  const [w,h] = dims();
+  const b = $('bef'), a = $('aftc');
+  b.width=a.width=w; b.height=a.height=h;
+  const bc = b.getContext('2d'), ac = a.getContext('2d');
+  bc.fillStyle='#fff'; bc.fillRect(0,0,w,h);
+  place(bc, S.orig, w, h, S.fit);
+  if(!S.cut) return;
+  if(S.bg==='color'){ac.fillStyle=S.color; ac.fillRect(0,0,w,h);}
+  else if(S.bg==='gradient'){const g=ac.createLinearGradient(0,0,w,h); g.addColorStop(0,S.g1); g.addColorStop(1,S.g2); ac.fillStyle=g; ac.fillRect(0,0,w,h);}
+  else if(S.bg==='image' && S.bgImg){place(ac, S.bgImg, w, h, 'cover');}
+  place(ac, S.cut, w, h, S.fit);
+  $('stage').classList.toggle('ck', S.bg==='transparent' || (S.bg==='image' && !S.bgImg));
+  slide();
+}
+function slide(){
+  const v = $('cmp').value;
+  $('aft').style.clipPath = `inset(0 0 0 ${v}%)`;
+  $('bar').style.left = `calc(${v}% - 1.5px)`;
+}
+$('cmp').oninput = slide;
+
+// ---- proses foto
+function showErr(m){const e=$('err'); e.textContent=m; e.style.display=m?'block':'none';}
+async function shrink(file){
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, MAX/Math.max(bmp.width,bmp.height));
+  if(k===1) return bmp;
+  const c = document.createElement('canvas');
+  c.width=Math.round(bmp.width*k); c.height=Math.round(bmp.height*k);
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  return await createImageBitmap(c);
+}
+async function handle(file){
+  if(!file) return;
+  if(!file.type.startsWith('image/')){showErr('File harus berupa gambar (JPG, PNG, atau WebP).'); return;}
+  showErr('');
+  S.name = file.name.replace(/\.[^.]+$/,'') || 'foto';
+  S.cut = null;
+  try{
+    S.orig = await shrink(file);
+  }catch(e){showErr('Foto tidak bisa dibuka. Coba format JPG atau PNG.'); return;}
+  $('drop').style.display='none'; $('work').style.display='grid';
+  $('cmp').value=50; $('dl').disabled=true;
+  render();
+  const p=$('prog'), f=$('pf'), m=$('pmsg');
+  p.style.display='block'; f.style.width='3%'; m.textContent='Menyiapkan model AI. Pemakaian pertama bisa agak lama, berikutnya lebih cepat.';
+  try{
+    const blob = await removeBackground(file.size>0 ? await toBlob(S.orig) : file, {
+      progress:(key,cur,tot)=>{
+        const pct = tot ? Math.round(cur/tot*100) : 0;
+        f.style.width = Math.max(3,pct)+'%';
+        m.textContent = key.startsWith('fetch') ? `Mengunduh model AI (${pct}%)` : `Menghapus latar (${pct}%)`;
+      }
+    });
+    S.cut = await createImageBitmap(blob);
+    m.textContent='Selesai. Geser penggeser untuk membandingkan.'; f.style.width='100%';
+    $('dl').disabled=false;
+    render();
+    setTimeout(()=>p.style.display='none',2500);
+  }catch(e){
+    console.error(e);
+    p.style.display='none';
+    showErr('Gagal menghapus latar. Periksa koneksi internet (model perlu diunduh sekali), lalu coba lagi. Jika memakai foto sangat besar, perkecil dulu.');
+  }
+}
+function toBlob(bmp){
+  const c=document.createElement('canvas'); c.width=bmp.width; c.height=bmp.height;
+  c.getContext('2d').drawImage(bmp,0,0);
+  return new Promise(r=>c.toBlob(r,'image/png'));
+}
+
+// ---- unduh
+$('dl').onclick = ()=>{
+  $('aftc').toBlob(b=>{
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(b);
+    a.download=`${S.name}-tanpa-latar.png`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  },'image/png');
+};
+$('again').onclick = ()=>{
+  S.orig=S.cut=null; $('work').style.display='none'; $('drop').style.display='flex';
+  $('prog').style.display='none'; showErr(''); $('file').value=''; $('cam').value='';
+};
+
+// ---- input & drag-drop
+$('file').onchange = e=>handle(e.target.files[0]);
+$('cam').onchange = e=>handle(e.target.files[0]);
+$('camBtn').onclick = e=>{e.preventDefault(); e.stopPropagation(); $('cam').click();};
+const d = $('drop');
+['dragenter','dragover'].forEach(t=>d.addEventListener(t,e=>{e.preventDefault(); d.classList.add('over');}));
+['dragleave','drop'].forEach(t=>d.addEventListener(t,e=>{e.preventDefault(); d.classList.remove('over');}));
+d.addEventListener('drop',e=>handle(e.dataTransfer.files[0]));
+d.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault(); $('file').click();}});
+</script>
+</body>
+</html>
