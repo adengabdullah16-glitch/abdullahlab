@@ -91,6 +91,7 @@ input[type=file]{display:none}
   <label class="btn" for="file">Buka PDF</label>
   <input id="file" type="file" accept="application/pdf,.pdf">
   <button id="i2Open">Gambar → PDF</button>
+  <button id="kpOpen">Kompres PDF</button>
   <div class="zoom">
     <button id="zOut" aria-label="Perkecil" disabled>−</button>
     <span id="zVal">100%</span>
@@ -1005,6 +1006,98 @@ function fallbackLink(blob, filename) {
   dlg.addEventListener("dragover", e => e.preventDefault());
   dlg.addEventListener("drop", e => { e.preventDefault(); e.stopPropagation(); add([...e.dataTransfer.files]); });
 })();
+</script>
+<!-- Fitur Kompres PDF -->
+<style>
+#kompres{width:min(520px,94vw);padding:14px;border:1px solid var(--line);border-radius:14px;color:var(--ink)}
+#kompres::backdrop{background:rgba(0,0,0,.45)}
+#kompres h2{margin:0 0 10px;font-size:18px}
+#kompres select{width:100%;font-size:16px;padding:7px;margin:10px 0}
+#kpMsg{font-size:14px;margin:8px 0;word-break:break-word}
+#kompres .kp-bar{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
+</style>
+<dialog id="kompres" aria-labelledby="kpTitle">
+  <h2 id="kpTitle">Kompres PDF</h2>
+  <label class="btn" for="kpFile">Pilih PDF</label>
+  <input id="kpFile" type="file" accept="application/pdf,.pdf">
+  <select id="kpLevel" aria-label="Tingkat kompresi">
+    <option value="0">Ringan: teks tetap bisa dipilih, pengurangan kecil</option>
+    <option value="150,0.75">Sedang: halaman jadi gambar, 150 dpi</option>
+    <option value="110,0.65" selected>Kuat: halaman jadi gambar, 110 dpi</option>
+    <option value="80,0.5">Maksimal: halaman jadi gambar, 80 dpi</option>
+  </select>
+  <div id="kpMsg" role="status">Pilih file PDF.</div>
+  <div class="kp-bar">
+    <button id="kpClose">Tutup</button>
+    <button id="kpRun" class="primary" disabled>Kompres</button>
+    <button id="kpDown" disabled>Unduh hasil</button>
+  </div>
+</dialog>
+<script type="module">
+import * as pdfjs from "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/pdf.min.mjs";
+pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/pdf.worker.min.mjs";
+const $ = id => document.getElementById(id), dlg = $("kompres");
+const size = n => n < 1048576 ? Math.round(n / 1024) + " KB" : (n / 1048576).toFixed(2) + " MB";
+const msg = t => $("kpMsg").textContent = t;
+let file = null, out = null;
+
+async function raster(bytes, dpi, q) {
+  const base = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/";
+  const task = pdfjs.getDocument({ data: bytes, cMapUrl: base + "cmaps/", cMapPacked: true, standardFontDataUrl: base + "standard_fonts/" });
+  try {
+    const doc = await task.promise, pdf = await PDFLib.PDFDocument.create();
+    for (let i = 1; i <= doc.numPages; i++) {
+      msg(`Memproses halaman ${i} dari ${doc.numPages}…`);
+      const page = await doc.getPage(i), pt = page.getViewport({ scale: 1 });
+      // batasi piksel agar Safari iPhone/iPad tidak kehabisan memori
+      const scale = Math.min(dpi / 72, Math.sqrt(12e6 / (pt.width * pt.height)));
+      const vp = page.getViewport({ scale }), c = document.createElement("canvas");
+      c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+      await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+      const blob = await new Promise(r => c.toBlob(r, "image/jpeg", q));
+      c.width = c.height = 0;
+      if (!blob) throw new Error("halaman terlalu besar");
+      const img = await pdf.embedJpg(await blob.arrayBuffer());
+      pdf.addPage([pt.width, pt.height]).drawImage(img, { x: 0, y: 0, width: pt.width, height: pt.height });
+      page.cleanup();
+    }
+    return await pdf.save();
+  } finally { await task.destroy(); }
+}
+function reset(text) { out = null; $("kpDown").disabled = true; msg(text); }
+const info = () => file ? `${file.name} (${size(file.size)})` : "Pilih file PDF.";
+
+$("kpOpen").onclick = () => dlg.showModal();
+$("kpClose").onclick = () => dlg.close();
+$("kpLevel").onchange = () => reset(info());
+$("kpFile").onchange = e => {
+  file = e.target.files[0] || file; e.target.value = "";
+  $("kpRun").disabled = !file; reset(info());
+};
+dlg.addEventListener("dragover", e => e.preventDefault());
+dlg.addEventListener("drop", e => { e.preventDefault(); e.stopPropagation(); });
+$("kpRun").onclick = async () => {
+  const lock = on => ["kpRun", "kpFile", "kpLevel"].forEach(id => $(id).disabled = on);
+  lock(true); reset("Mengompres…");
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer()), level = $("kpLevel").value;
+    const result = level === "0"
+      ? await (await PDFLib.PDFDocument.load(bytes)).save({ useObjectStreams: true })
+      : await raster(bytes, ...level.split(",").map(Number));
+    if (result.length < file.size) {
+      out = new File([result], file.name.replace(/\.pdf$/i, "") + "-kompres.pdf", { type: "application/pdf" });
+      $("kpDown").disabled = false;
+      msg(`${size(file.size)} → ${size(out.size)} (lebih kecil ${Math.round((1 - out.size / file.size) * 100)}%)`);
+    } else msg(`Hasilnya tidak lebih kecil (${size(result.length)}). File asli sebaiknya tetap dipakai, atau coba tingkat lain.`);
+  } catch (e) { console.error(e); msg("Gagal mengompres: " + e.message); }
+  lock(false);
+};
+$("kpDown").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(out); a.download = out.name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+};
 </script>
 </body>
 </html>
