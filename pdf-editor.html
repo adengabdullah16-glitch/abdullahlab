@@ -92,7 +92,7 @@ input[type=file]{display:none}
   <input id="file" type="file" accept="application/pdf,.pdf">
   <details id="alat">
     <summary class="btn">Alat ▾</summary>
-    <div><button id="i2Open">Gambar → PDF</button><button id="kpOpen">Kompres PDF</button></div>
+    <div><button id="i2Open">Gambar → PDF</button><button id="gbOpen">Gabung PDF</button><button id="kpOpen">Kompres PDF</button></div>
   </details>
   <div class="zoom">
     <button id="zOut" aria-label="Perkecil" disabled>−</button>
@@ -115,6 +115,7 @@ input[type=file]{display:none}
   <div class="kartu">
     <label for="file"><b>✎ Edit PDF</b><span>Pilih file, lalu ubah teksnya</span></label>
     <button type="button" data-buka="i2Open"><b>▣ Gambar → PDF</b><span>Gabungkan foto jadi satu PDF</span></button>
+    <button type="button" data-buka="gbOpen"><b>⊕ Gabung PDF</b><span>Satukan beberapa file PDF</span></button>
     <button type="button" data-buka="kpOpen"><b>⇲ Kompres PDF</b><span>Perkecil ukuran file</span></button>
   </div>
 </div>
@@ -1126,6 +1127,100 @@ $("kpDown").onclick = () => {
     if (!alat.contains(e.target) || e.target.closest("#alat button")) alat.open = false;
   });
   document.addEventListener("keydown", e => { if (e.key === "Escape") alat.open = false; });
+})();
+</script>
+<!-- Fitur Gabung PDF -->
+<style>
+#gabung{width:min(560px,96vw);max-height:92vh;max-height:92dvh;padding:14px;border:1px solid var(--line);border-radius:14px;color:var(--ink)}
+#gabung::backdrop{background:rgba(0,0,0,.45)}
+#gabung h2{margin:0 0 10px;font-size:18px}
+#gbList{list-style:none;margin:8px 0;padding:0}
+#gbList li{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line)}
+#gbList span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+#gbList button{padding:6px 9px}
+#gbMsg{font-size:13px;color:var(--muted)}
+.gb-bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:10px}
+</style>
+<dialog id="gabung" aria-labelledby="gbTitle">
+  <h2 id="gbTitle">Gabung PDF</h2>
+  <label class="btn primary" for="gbFile">Tambah PDF</label>
+  <input id="gbFile" type="file" accept="application/pdf,.pdf" multiple>
+  <ul id="gbList"></ul>
+  <div id="gbMsg" role="status"></div>
+  <div class="gb-bar">
+    <button id="gbClose">Tutup</button>
+    <button id="gbEdit">Buka di editor</button>
+    <button id="gbDown" class="primary">Unduh PDF</button>
+  </div>
+</dialog>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), dlg = $("gabung");
+  let files = [], busy = false;
+  const msg = t => $("gbMsg").textContent = t;
+  function draw() {
+    $("gbList").replaceChildren(...files.map((f, i) => {
+      const li = document.createElement("li"), name = document.createElement("span");
+      name.textContent = `${i + 1}. ${f.name}`; li.append(name);
+      [["↑", "Naikkan", -1], ["↓", "Turunkan", 1], ["✕", "Hapus", 0]].forEach(([t, label, d]) => {
+        const b = document.createElement("button");
+        b.textContent = t; b.setAttribute("aria-label", label);
+        b.disabled = busy || (d === -1 && !i) || (d === 1 && i === files.length - 1);
+        b.onclick = () => {
+          if (d) [files[i], files[i + d]] = [files[i + d], files[i]];
+          else files.splice(i, 1);
+          draw();
+        };
+        li.append(b);
+      });
+      return li;
+    }));
+    $("gbDown").disabled = $("gbEdit").disabled = busy || files.length < 2;
+    $("gbFile").disabled = busy;
+    msg(files.length < 2 ? "Tambahkan minimal 2 file PDF." : `${files.length} file siap digabung.`);
+  }
+  function add(list) {
+    if (busy) return;
+    files.push(...list.filter(f => f.type === "application/pdf" || /\.pdf$/i.test(f.name)));
+    draw();
+  }
+  async function run(toEditor) {
+    busy = true; draw();
+    let note, current = "";
+    try {
+      const pdf = await PDFLib.PDFDocument.create();
+      for (const f of files) {
+        current = f.name; msg(`Menggabungkan ${f.name}…`);
+        const src = await PDFLib.PDFDocument.load(await f.arrayBuffer());
+        (await pdf.copyPages(src, src.getPageIndices())).forEach(p => pdf.addPage(p));
+      }
+      current = "";
+      const file = new File([await pdf.save()], "gabungan.pdf", { type: "application/pdf" });
+      if (toEditor) {
+        const dt = new DataTransfer(); dt.items.add(file);
+        dlg.close();
+        $("file").files = dt.files;
+        $("file").dispatchEvent(new Event("change"));
+      } else {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(file); a.download = file.name;
+        document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        note = `PDF siap: ${pdf.getPageCount()} halaman (${(file.size / 1048576).toFixed(1)} MB).`;
+      }
+    } catch (e) {
+      console.error(e);
+      note = `Gagal ${current ? `pada "${current}" (mungkin terkunci atau rusak)` : "menggabungkan"}: ${e.message}`;
+    }
+    busy = false; draw(); if (note) msg(note);
+  }
+  $("gbOpen").onclick = () => { draw(); dlg.showModal(); };
+  $("gbClose").onclick = () => dlg.close();
+  $("gbFile").onchange = e => { add([...e.target.files]); e.target.value = ""; };
+  $("gbDown").onclick = () => run(false);
+  $("gbEdit").onclick = () => run(true);
+  dlg.addEventListener("dragover", e => e.preventDefault());
+  dlg.addEventListener("drop", e => { e.preventDefault(); e.stopPropagation(); add([...e.dataTransfer.files]); });
 })();
 </script>
 </body>
