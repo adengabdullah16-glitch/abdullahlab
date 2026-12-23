@@ -90,8 +90,10 @@ input[type=file]{display:none}
   <h1>Editor Teks PDF</h1>
   <label class="btn" for="file">Buka PDF</label>
   <input id="file" type="file" accept="application/pdf,.pdf">
-  <button id="i2Open">Gambar → PDF</button>
-  <button id="kpOpen">Kompres PDF</button>
+  <details id="alat">
+    <summary class="btn">Alat ▾</summary>
+    <div><button id="i2Open">Gambar → PDF</button><button id="kpOpen">Kompres PDF</button></div>
+  </details>
   <div class="zoom">
     <button id="zOut" aria-label="Perkecil" disabled>−</button>
     <span id="zVal">100%</span>
@@ -110,7 +112,11 @@ input[type=file]{display:none}
   <p>Buka PDF digital (bukan hasil scan), lalu ketuk teks yang ingin diubah.</p>
   <p>Cocok untuk isian pendek: nama, NIP, tanggal, angka, salah ketik. Teks panjang tidak otomatis turun baris.</p>
   <p>File diproses di perangkat ini dan tidak diunggah ke mana pun.</p>
-  <label class="btn primary" for="file">Pilih file PDF</label>
+  <div class="kartu">
+    <label for="file"><b>✎ Edit PDF</b><span>Pilih file, lalu ubah teksnya</span></label>
+    <button type="button" data-buka="i2Open"><b>▣ Gambar → PDF</b><span>Gabungkan foto jadi satu PDF</span></button>
+    <button type="button" data-buka="kpOpen"><b>⇲ Kompres PDF</b><span>Perkecil ukuran file</span></button>
+  </div>
 </div>
 <div id="viewer"></div>
 
@@ -1098,6 +1104,29 @@ $("kpDown").onclick = () => {
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 };
+</script>
+<!-- Beranda kartu dan menu Alat -->
+<style>
+#alat{position:relative}
+#alat summary{list-style:none;cursor:pointer}
+#alat summary::-webkit-details-marker{display:none}
+#alat>div{position:absolute;top:calc(100% + 6px);left:0;z-index:30;display:grid;gap:6px;width:max-content;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+#alat:not([open])>div{display:none}
+#empty{max-width:720px}
+.kartu{display:grid;gap:10px;margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.kartu>*{display:flex;flex-direction:column;gap:4px;padding:16px;text-align:left;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.kartu>*:hover{border-color:var(--accent);background:var(--accent-soft)}
+.kartu span{font-size:13px;color:var(--muted)}
+</style>
+<script>
+(() => {
+  const alat = document.getElementById("alat");
+  document.querySelectorAll("[data-buka]").forEach(b => b.onclick = () => document.getElementById(b.dataset.buka).click());
+  document.addEventListener("click", e => {
+    if (!alat.contains(e.target) || e.target.closest("#alat button")) alat.open = false;
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") alat.open = false; });
+})();
 </script>
 </body>
 </html>
